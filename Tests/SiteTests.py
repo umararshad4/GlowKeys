@@ -12,3 +12,12 @@ for index, theme in enumerate(themes):
     assert clip[4:8] == b"ftyp" and len(clip) > 1000, theme["name"]
     assert still == Path(f"build/GlowKeys.app/Contents/Resources/{index}.png").read_bytes()
 print(f"PASS {len(themes)} gallery videos and bundled stills")
+
+version = Path("VERSION").read_text().strip()
+html = (site / "index.html").read_text()
+releases = "https://github.com/umararshad4/GlowKeys/releases"
+download = f"{releases}/download/v{version}/GlowKeys-{version}-arm64.zip"
+assert html.count(f'href="{download}"') == 2, "Check both download buttons"
+assert f'href="{releases}/tag/v{version}"' in html, "Missing release notes link"
+assert f"GlowKeys v{version}" in html, "Incorrect version label"
+print(f"PASS website download links and release notes for v{version}")

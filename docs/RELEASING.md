@@ -3,7 +3,7 @@
 Each pull request and push to main runs the macOS build and tests. A version tag triggers packaging and publication. Only the publish job can write releases.
 
 1. Add user-visible changes to **Unreleased** in [the changelog](../CHANGELOG.md). Use Added, Changed, Fixed or Removed headings with bullet points.
-2. On a clean branch, run `python3 scripts/prepare.py patch`. Choose `patch` for fixes, `minor` for compatible features and `major` for breaking changes. This updates VERSION and dates the pending notes in UTC.
+2. On a clean branch, run `python3 scripts/prepare.py patch`. Choose `patch` for fixes, `minor` for compatible features and `major` for breaking changes. This updates VERSION, dates the pending notes in UTC and updates the website download buttons and release notes link.
 3. Run `scripts/release.sh "v$(cat VERSION)"` on Apple silicon. Check the ZIP, checksum, version and extracted release notes in build. Check the dragon, KING tag, sliders, custom layout, pause and restore on hardware. If hardware testing is incomplete, record the gap in the notes.
 4. Review and merge the version and changelog changes to main. Confirm the Build and release check passes.
 5. From the reviewed main commit, run the following.
@@ -39,4 +39,4 @@ The tag workflow still runs the tests and packaging checks. If the release alrea
 
 The app and marketing page share `site/themes.json`. Keep preset order in sync with the numbered previews. Run `scripts/previews.sh` with FFmpeg after a scene or preset change. The app bundles the still images only. Update the studio capture when the interface changes.
 
-The website uses direct uploads to Cloudflare Pages. From an authenticated checkout, run `npx wrangler pages deploy site --project-name glowkeys --branch preview` for a preview. Check the search, filters, player, release links, and narrow screens. Publish the reviewed commit with the same command using `--branch main`. Verify [production](https://glowkeys-1hk.pages.dev/) independently.
+The website uses direct uploads to Cloudflare Pages. From an authenticated checkout, run `npx wrangler pages deploy site --project-name glowkeys --branch preview` for a preview. Check the search, filters, player, release links, and narrow screens. Once the published ZIP and checksum pass step 6, publish the reviewed commit with the same command using `--branch main`. Verify [production](https://glowkeys-1hk.pages.dev/) independently.

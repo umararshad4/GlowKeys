@@ -4,6 +4,8 @@ Changes follow [Semantic Versioning](https://semver.org/). New entries go under 
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-22
+
 ### Added
 
 - Choose **Keep Touch Bar awake** in the dragon menu to keep your animation visible while you read. The option is off by default and requires the keyboard backlight timeout to be set to **Never**.
