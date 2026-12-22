@@ -32,6 +32,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            mkdir -p downloaded
+            gh release download "$GITHUB_REF_NAME" --dir downloaded
+            cd downloaded
+            archive="GlowKeys-${GITHUB_REF_NAME#v}-arm64.zip"
+            shasum -a 256 "$archive" | diff - "$archive.sha256"
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "GlowKeys $GITHUB_REF_NAME" --notes-file build/notes.md \
             build/GlowKeys-*.zip build/GlowKeys-*.sha256

@@ -21,3 +21,16 @@ The tag must match VERSION. Exactly one matching changelog section with at least
 ## README artwork
 
 Run `scripts/demo.sh` with FFmpeg installed to render the preview directly from the AppKit scene. Inspect both images before committing them. The demo build uses a separate entry path and never installs a system tray item.
+
+## When a hosted runner is delayed
+
+For a queued run with no reported failure, you can publish from a clean Apple silicon clone of the reviewed main commit. Run the full local release check first. Never use this path to skip a failing check. Push the annotated tag as above, then run the following if the release is still missing.
+
+```sh
+scripts/release.sh "$tag"
+gh release create "$tag" --verify-tag --title "GlowKeys $tag" \
+  --notes-file build/notes.md "build/GlowKeys-${tag#v}-arm64.zip" \
+  "build/GlowKeys-${tag#v}-arm64.zip.sha256"
+```
+
+The tag workflow still runs the tests and packaging checks. If the release already exists, it verifies the published ZIP against the checksum and leaves the assets in place.
