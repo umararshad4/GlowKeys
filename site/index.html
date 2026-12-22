@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GlowKeys — Animated Touch Bar themes for MacBook Pro</title>
+    <meta
+      name="description"
+      content="Fly a dragon across your MacBook Pro Touch Bar. Explore 24 animated themes, mix colors, and add widgets with GlowKeys for macOS."
+    />
+    <meta name="theme-color" content="#0b0a18" />
+    <meta
+      property="og:image"
+      content="https://glowkeys-1hk.pages.dev/studio.png"
+    />
+    <link rel="canonical" href="https://glowkeys-1hk.pages.dev/" />
+    <link rel="icon" href="dragon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="#top"><img src="dragon.svg" alt="" />GlowKeys</a>
+        <div>
+          <a href="#themes">Themes</a><a href="#studio">Customize</a
+          ><a href="#install">Install</a>
+        </div>
+        <a class="repo" href="https://github.com/umararshad4/GlowKeys"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div class="sky" aria-hidden="true">
+          <i class="planet"></i><img src="dragon.svg" alt="" /><span>✦</span>
+        </div>
+        <div class="wrap intro">
+          <p class="eyebrow"><b></b> MACBOOK PRO · TOUCH BAR</p>
+          <h1>Give your Touch Bar<br /><em>a life of its own.</em></h1>
+          <p class="sub">
+            A fire-breathing dragon, rolling waves, or a pocket of stars.<br />
+            Pick a scene and keep your everyday controls in reach.
+          </p>
+          <div class="actions">
+            <a
+              class="cta"
+              href="https://github.com/umararshad4/GlowKeys/releases/latest"
+              >↓　Download for Mac</a
+            ><a class="link" href="#themes">Explore themes ↓</a>
+          </div>
+          <p class="note">
+            Free · Apple silicon · macOS 14+ · Physical Touch Bar required
+          </p>
+          <div class="deck">
+            <div class="row">
+              <span>esc</span
+              ><video
+                width="2008"
+                height="60"
+                muted
+                loop
+                playsinline
+                poster="previews/0.png"
+                aria-label="Dragon Flight animation preview"
+                src="previews/0.mp4"
+              ></video
+              ><i></i>
+            </div>
+            <div class="keys" aria-hidden="true"></div>
+          </div>
+          <div class="player">
+            <button type="button" id="prev" aria-label="Previous theme">
+              ←
+            </button>
+            <strong aria-live="polite" id="current">Dragon Flight</strong
+            ><button type="button" id="next" aria-label="Next theme">→</button>
+            <button type="button" id="play" aria-label="Play animation">
+              ▶
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="themes">
+        <p class="eyebrow">01　/　THEME LIBRARY</p>
+        <h2>Find your favorite.</h2>
+        <div class="filters">
+          <div id="cats" role="group" aria-label="Category"></div>
+          <input
+            type="search"
+            placeholder="Search themes…"
+            aria-label="Search themes or animations"
+          />
+        </div>
+        <div class="grid"></div>
+        <p class="empty" hidden>
+          No themes found.
+          <button type="button" id="reset">Clear filters</button>
+        </p>
+        <button id="more" type="button" hidden>Show all 24 themes</button>
+        <noscript
+          >Enable JavaScript for the interactive theme library. You can still
+          download GlowKeys above.</noscript
+        >
+      </section>
+      <section class="wrap block feature" id="studio">
+        <div>
+          <p class="eyebrow">02　/　CUSTOMIZE</p>
+          <h2>Make it yours.</h2>
+          <p>
+            Choose a preset, then change the sky, movement, and glow. Your
+            preview updates as you go.
+          </p>
+          <ul>
+            <li>
+              <b>Motion</b> Mix eight animations with speed, density, and stars.
+            </li>
+            <li>
+              <b>Style</b> Pick colors, corner shapes, and your dragon’s badge.
+            </li>
+            <li>
+              <b>Widgets</b> Add a clock, count taps, or animate your own
+              symbols in up to three slots.
+            </li>
+          </ul>
+          <a
+            class="link"
+            href="https://github.com/umararshad4/GlowKeys#make-it-yours"
+            >Read the customization guide ↗</a
+          >
+        </div>
+        <img
+          src="studio.png"
+          alt="GlowKeys studio showing the theme gallery and visual controls for motion and appearance"
+          loading="lazy"
+          width="960"
+          height="696"
+        />
+      </section>
+      <section class="wrap block" id="install">
+        <p class="eyebrow">03　/　GET STARTED</p>
+        <h2>Ready for takeoff?</h2>
+        <div class="install">
+          <div>
+            <p>
+              Built for Apple silicon MacBook Pro models with a physical
+              1004-point Touch Bar running macOS 14 or later.
+            </p>
+            <a
+              class="cta"
+              href="https://github.com/umararshad4/GlowKeys/releases/latest"
+              >↓　Download for Mac</a
+            >
+          </div>
+          <div>
+            <details open>
+              <summary>How do I install it?</summary>
+              <p>
+                Unzip GlowKeys, move it to Applications, and open it. The app is
+                ad hoc signed and unnotarized. If macOS blocks it,
+                <a
+                  href="https://github.com/umararshad4/GlowKeys#build-from-source"
+                  >build from source</a
+                >.
+              </p>
+            </details>
+            <details>
+              <summary>Where are my settings?</summary>
+              <p>
+                Click the dragon in the menu bar and choose Customize. Select a
+                theme and click Save and apply. Favorites and settings stay on
+                your Mac.
+              </p>
+            </details>
+            <details>
+              <summary>Can I restore Apple’s controls?</summary>
+              <p>
+                Choose Show Apple controls or Quit GlowKeys from the dragon
+                menu. GlowKeys uses private macOS interfaces, so compatibility
+                can change after a system update.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#top"><img src="dragon.svg" alt="" />GlowKeys</a
+      ><a href="https://github.com/umararshad4/GlowKeys/releases">Releases ↗</a
+      ><a href="https://github.com/umararshad4/GlowKeys/issues"
+        >Report an issue ↗</a
+      >
+    </footer>
+  </body>
+</html>

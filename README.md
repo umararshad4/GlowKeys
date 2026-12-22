@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Download for Apple silicon](https://github.com/umararshad4/GlowKeys/releases/latest)**　·　[Customize](#make-it-yours)　·　[Build from source](#build-from-source)　·　[Changelog](CHANGELOG.md)
+[Explore all 24 themes](https://glowkeys-1hk.pages.dev/)　·　**[Download for Apple silicon](https://github.com/umararshad4/GlowKeys/releases/latest)**　·　[Customize](#make-it-yours)　·　[Build from source](#build-from-source)　·　[Changelog](CHANGELOG.md)
 
 </div>
 
@@ -17,7 +17,7 @@ Tap the dragon to crown it **KING**. Tap a planet to send a stream of fire acros
 
 1. Download the app ZIP from [Releases](https://github.com/umararshad4/GlowKeys/releases/latest), unzip it and move **GlowKeys** to Applications.
 2. Open GlowKeys. Look for **🐉** in the menu bar. The dragon flies without a desktop window.
-3. Use **🐉 → Show Apple controls** to get the standard strip back. Choose **Show dragon** to return.
+3. Use **🐉 → Show Apple controls** to get the standard strip back. Choose **Show Touch Bar** to return.
 
 | Gesture | What happens |
 | --- | --- |
@@ -32,7 +32,18 @@ Tap the dragon to crown it **KING**. Tap a planet to send a stream of fire acros
 
 ![Customized strip with animated stars, XP counter, clock and aqua controls](docs/widgets.png)
 
-Open **🐉 → Customize… → Load example**. Edit the JSON and choose **Save and apply**. The strip changes immediately. Invalid settings leave your last saved layout intact.
+### Pick a theme
+
+Open **🐉 → Customize…** to browse 24 presets. Filter by Fantasy, Sky, Water, Garden, Space or Digital. Search by name or animation and use the heart to save favorites on this Mac. Pick a card to preview it, then click **Save and apply** to update the physical strip.
+
+![The GlowKeys studio with live preview, category filters, favorites, motion and color controls](site/studio.png)
+
+- **Motion** — Choose dragon, aurora, waves, fireflies, meteors, rain, orbit or pulse. Adjust speed and density, toggle stars, or give the dragon a one-to-four-character badge. Tap a non-dragon scene for a ripple. Pulse is a generated pattern and uses no audio input.
+- **Appearance** — Set the sky and accent colors, use multicolor buttons, switch between neon, solid and outline, and adjust corner rounding.
+- **Widgets** — Scroll down the inspector to add a clock, XP or coffee counter, starlight, moon phases, heartbeat or wave. Move widgets up or remove them. Changing presets keeps your widgets.
+- **Advanced** — Open the JSON editor for custom frame sequences and colors. Choose **Load example** to try the configuration below. Invalid settings leave the last saved layout intact.
+
+### Custom frames
 
 ```json
 {
@@ -54,6 +65,9 @@ Open **🐉 → Customize… → Load example**. Edit the JSON and choose **Save
 | `counter` | Tap to add a point. The label takes up to four characters. Counts reset when you apply a layout or quit. |
 | `clock` | Show local time in 24-hour format. |
 | `accent`, `sky`, `color` | Set the control tint, horizon and individual widget colors with six-digit hex values. |
+| `scene`, `style` | Use the lowercase names under Motion and Appearance above. |
+| `badge`, `stars` | Set the dragon label and toggle stars with true or false. |
+| `density`, `radius` | Choose an integer density from 1–5 and a corner radius from 0–14. |
 | `speed` | Set the animation rate from 0.25 to 3. The default is 1. |
 
 Use up to three widgets in the order you want them to appear. **Defaults → Save and apply** restores the original scene. Settings live in `~/Library/Application Support/GlowKeys/settings.json`. The [example](Example.json) uses only data. Widgets cannot run shell commands.
@@ -69,14 +83,14 @@ cd GlowKeys
 open build/GlowKeys.app
 ```
 
-The app uses Swift, AppKit and a small [Objective-C bridge](Sources/Global.m). It requires no third-party packages. Tests exercise configuration, layout and interaction logic without changing your volume or brightness. Hardware behavior still needs a Touch Bar.
+The app uses Swift, SwiftUI, AppKit and a small [Objective-C bridge](Sources/Global.m). It requires no third-party packages. Tests exercise configuration, layout and interaction logic without changing your volume or brightness. Hardware behavior still needs a Touch Bar.
 
 <details>
 <summary><strong>Troubleshooting and removal</strong></summary>
 
-- If the dragon disappears, choose **Show dragon**. A warning icon means the private Touch Bar hooks were unavailable.
+- If the dragon disappears, choose **Show Touch Bar**. A warning icon means the private Touch Bar hooks were unavailable.
 - If a slider cannot read a level, GlowKeys returns to Apple controls. Brightness targets the main display.
-- Choose **Quit dragon** before removing the app. Delete the settings file above if you want to remove your saved layout too.
+- Choose **Quit GlowKeys** before removing the app. Delete the settings file above if you want to remove your saved layout too.
 
 </details>
 

@@ -34,3 +34,9 @@ gh release create "$tag" --verify-tag --title "GlowKeys $tag" \
 ```
 
 The tag workflow still runs the tests and packaging checks. If the release already exists, it verifies the published ZIP against the checksum and leaves the assets in place.
+
+## Theme previews and website
+
+The app and marketing page share `site/themes.json`. Keep preset order in sync with the numbered previews. Run `scripts/previews.sh` with FFmpeg after a scene or preset change. The app bundles the still images only. Update the studio capture when the interface changes.
+
+The website uses direct uploads to Cloudflare Pages. From an authenticated checkout, run `npx wrangler pages deploy site --project-name glowkeys --branch preview` for a preview. Check the search, filters, player, release links, and narrow screens. Publish the reviewed commit with the same command using `--branch main`. Verify [production](https://glowkeys-1hk.pages.dev/) independently.

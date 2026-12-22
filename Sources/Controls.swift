@@ -7,13 +7,22 @@ func audio(_ command: String) -> String? {
 }
 final class Neon: NSButton {
   var tint = 0x58ffe0
+  var radius: CGFloat = 8
+  var style = ButtonLook.neon
   var icon = ""
   override var intrinsicContentSize: NSSize { NSSize(width: tag == 0 ? 36 : 77, height: 30) }
   override func draw(_ rect: NSRect) {
     let r = bounds.insetBy(dx: 2, dy: 1.5)
-    let p = NSBezierPath(roundedRect: r, xRadius: 8, yRadius: 8)
-    NSGradient(colors: [ink(0x100e2c), ink(tint, isHighlighted ? 0.82 : 0.28)])!.draw(
-      in: p, angle: 90)
+    let p = NSBezierPath(roundedRect: r, xRadius: radius, yRadius: radius)
+    if style == .neon {
+      NSGradient(colors: [ink(0x100e2c), ink(tint, isHighlighted ? 0.82 : 0.28)])!.draw(
+        in: p, angle: 90)
+    } else {
+      ink(0x090b18).setFill()
+      p.fill()
+      ink(tint, isHighlighted ? 0.6 : style == .solid ? 0.33 : 0.04).setFill()
+      p.fill()
+    }
     ink(tint, 0.8).setStroke()
     p.lineWidth = 0.6
     p.stroke()

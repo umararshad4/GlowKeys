@@ -4,6 +4,19 @@ Changes follow [Semantic Versioning](https://semver.org/). New entries go under 
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-22
+
+### Added
+
+- Browse 24 presets in six categories with search, local favorites and a live preview.
+- Switch between eight animations, adjust motion, stars and colors, and personalize the dragon badge and control buttons.
+- Arrange up to three widgets using seven quick choices. The advanced editor still accepts earlier JSON layouts.
+- Explore the [theme gallery](https://glowkeys-1hk.pages.dev/) in a browser before installing.
+
+### Compatibility
+
+- Requires an Apple silicon MacBook Pro with a 1004-point Touch Bar and macOS 14 or later. Uses private macOS interfaces. Ad hoc signed, without Apple notarization.
+
 ## 0.1.0 — 2026-12-22
 
 ### Added

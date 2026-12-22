@@ -7,7 +7,8 @@ mkdir -p "$app/Contents/"{MacOS,Resources}
 cp Info.plist "$app/Contents/"
 plutil -insert CFBundleShortVersionString -string "$(cat VERSION)" "$app/Contents/Info.plist"
 plutil -replace CFBundleVersion -string "$(cat VERSION)" "$app/Contents/Info.plist"
-cp Example.json "$app/Contents/Resources/"
+cp Example.json site/themes.json "$app/Contents/Resources/"
+cp site/previews/*.png "$app/Contents/Resources/"
 clang -fobjc-arc -c Sources/Global.m -o build/Global.o
 swiftc -O -import-objc-header Sources/Global.h build/Global.o Sources/*.swift -o "$app/Contents/MacOS/GlowKeys"
 codesign --force --sign - "$app"

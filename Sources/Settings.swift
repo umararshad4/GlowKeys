@@ -1,5 +1,21 @@
 import Foundation
 
+enum Scene: String, Codable, CaseIterable {
+  case dragon, aurora, waves, fireflies, meteors, rain, orbit, pulse
+}
+enum ButtonLook: String, Codable, CaseIterable { case neon, outline, solid }
+struct Theme: Codable {
+  let name, category, sky: String
+  let accent: String?
+  let speed: Double
+  let scene: Scene
+  var json: String { String(decoding: try! JSONEncoder().encode(self), as: UTF8.self) }
+  func matches(_ query: String, category selected: String) -> Bool {
+    (selected == "All" || category == selected)
+      && (query.isEmpty
+        || "\(name) \(category) \(scene.rawValue)".localizedCaseInsensitiveContains(query))
+  }
+}
 struct Settings: Decodable {
   struct Invalid: LocalizedError {
     let errorDescription: String?
@@ -47,9 +63,26 @@ struct Settings: Decodable {
   let speed: Double
   let sky: Int?
   let accent: Int?
-  enum Key: String, CodingKey { case widgets, speed, sky, accent }
+  let scene: Scene
+  let style: ButtonLook
+  let density: Int
+  let badge: String
+  let stars: Bool
+  let radius: Double
+  enum Key: String, CodingKey {
+    case widgets, speed, sky, accent, scene, style, density, badge, stars, radius
+  }
   init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: Key.self)
+    scene = try c.decodeIfPresent(Scene.self, forKey: .scene) ?? .dragon
+    style = try c.decodeIfPresent(ButtonLook.self, forKey: .style) ?? .neon
+    density = try c.decodeIfPresent(Int.self, forKey: .density) ?? 3
+    stars = try c.decodeIfPresent(Bool.self, forKey: .stars) ?? true
+    radius = try c.decodeIfPresent(Double.self, forKey: .radius) ?? 8
+    badge = try c.decodeIfPresent(String.self, forKey: .badge) ?? "KING"
+    guard (1...5).contains(density), (0...14).contains(radius), (1...4).contains(badge.count) else {
+      throw Invalid("Use density 1–5, radius 0–14 and a badge of 1–4 characters.")
+    }
     widgets = try c.decodeIfPresent([Widget].self, forKey: .widgets) ?? []
     speed = try c.decodeIfPresent(Double.self, forKey: .speed) ?? 1
     sky = try Self.color(c.decodeIfPresent(String.self, forKey: .sky))
@@ -63,7 +96,7 @@ struct Settings: Decodable {
     do { return try JSONDecoder().decode(Self.self, from: data) } catch let error as Invalid {
       throw error
     } catch {
-      throw Invalid("Check JSON syntax, field types and widget kinds (clock, frames or counter).")
+      throw Invalid("Check JSON syntax, field types, scene names and widget kinds.")
     }
   }
 }

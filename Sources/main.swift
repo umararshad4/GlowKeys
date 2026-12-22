@@ -30,6 +30,10 @@ final class Flight: NSView {
   var launch: CGFloat = 0
   var paused = false
   var speed = 1.0
+  var scene = Scene.dragon
+  var accent = 0x69f2de, density = 3
+  var badge = "KING"
+  var stars = true
   var sky = 0x351455
   var last = ProcessInfo.processInfo.systemUptime
   override var intrinsicContentSize: NSSize { NSSize(width: 610, height: 30) }
@@ -54,7 +58,7 @@ final class Flight: NSView {
   var kingUntil: CGFloat = -1
   var crowned: Bool { time < kingUntil }
   func tap(_ x: CGFloat) {
-    if abs(x - position()) <= 43 {
+    if scene == .dragon && abs(x - position()) <= 43 {
       kingUntil = time + 2
       needsDisplay = true
       if paused {
@@ -98,7 +102,7 @@ final class Flight: NSView {
     }
     NSGradient(colors: [ink(sky), ink(0x110d31), ink(0x040617)])!.draw(
       in: NSMakeRect(0, 0, w, 30), angle: 90)
-    for i in 0..<105 {
+    for i in 0..<(stars ? density * 35 : 0) {
       let j = CGFloat(i)
       let x = wrap(j * 137.83 - t * CGFloat(3 + i % 4))
       let y = CGFloat((i * 37) % 27) + 2
@@ -107,6 +111,10 @@ final class Flight: NSView {
         dot(x, y, 1.9, 0x88ddff, 0.85, 0.14)
         dot(x, y, 0.28, 0xffffff, 1, 6)
       }
+    }
+    if scene != .dragon {
+      landscape(w, t)
+      return
     }
     for i in 0..<3 {
       let x = wrap(85 + CGFloat(i) * 216 - t * 2)
@@ -150,11 +158,17 @@ final class Flight: NSView {
           pt(left + 14, 21), pt(left + 13, 15), pt(left + 5, 15),
         ])
       let label = NSAttributedString(
-        string: "KING",
+        string: badge,
         attributes: [
           .font: NSFont.systemFont(ofSize: 10, weight: .heavy), .foregroundColor: ink(0xffdf7c),
         ])
-      label.draw(at: pt(left + 16, 18 - label.size().height / 2))
+      NSGraphicsContext.saveGraphicsState()
+      let fit = NSAffineTransform()
+      fit.translateX(by: left + 16, yBy: 18 - label.size().height / 2)
+      fit.scaleX(by: min(1, 28 / max(1, label.size().width)), yBy: 1)
+      fit.concat()
+      label.draw(at: .zero)
+      NSGraphicsContext.restoreGraphicsState()
     }
     let tr = NSAffineTransform()
     tr.translateX(by: x, yBy: 13 + 1.5 * sin(t * 3))
@@ -216,6 +230,25 @@ final class Flight: NSView {
     poly(0x51f8ed, [a, b, c, pt(-12, wing - 2)])
   }
 }
+func layoutStrip(_ strip: NSView, _ flight: Flight, _ controls: Controls, _ settings: Settings)
+  -> [Tile]
+{
+  let width = CGFloat(656 - 80 * settings.widgets.count)
+  flight.frame = NSMakeRect(0, 0, width, 30)
+  flight.setScene(settings)
+  for (i, b) in controls.buttons.enumerated() {
+    b.style = settings.style
+    b.radius = settings.radius
+    b.tint = settings.accent ?? Controls.palette[i]
+    b.needsDisplay = true
+  }
+  return settings.widgets.enumerated().map { index, widget in
+    let tile = Tile(widget, accent: settings.accent, x: width + 4 + CGFloat(index * 80))
+    strip.addSubview(tile)
+    return tile
+  }
+}
+
 class App: NSObject, NSApplicationDelegate {
   var installed = false
   let bar = NSTouchBar()
@@ -228,26 +261,30 @@ class App: NSObject, NSApplicationDelegate {
   lazy var studio = Studio()
   func configure(_ settings: Settings) {
     tiles.forEach { $0.removeFromSuperview() }
-    let width = CGFloat(656 - 80 * settings.widgets.count)
-    flight.frame.size.width = width
-    flight.sky = settings.sky ?? 0x351455
-    flight.speed = settings.speed
-    flight.aim = nil
-    flight.needsDisplay = true
-    for (i, b) in controls.buttons.enumerated() {
-      b.tint = settings.accent ?? Controls.palette[i]
-      b.needsDisplay = true
-    }
-    tiles = settings.widgets.enumerated().map { index, widget in
-      let tile = Tile(widget, accent: settings.accent, x: width + 4 + CGFloat(index * 80))
-      strip.addSubview(tile)
-      return tile
-    }
+    tiles = layoutStrip(strip, flight, controls, settings)
   }
+  lazy var gallery = GalleryWindow()
   @objc func customize() {
-    studio.apply = { [weak self] settings in
+    let draft = gallery.draft
+    if gallery.window?.isVisible != true, let data = try? Data(contentsOf: Studio.file) {
+      draft.load(data)
+    }
+    draft.apply = { [weak self] settings in
       self?.configure(settings)
       self?.show()
+    }
+    draft.advanced = { [weak self] json in self?.advanced(json) }
+    gallery.showWindow(nil)
+    NSApp.activate(ignoringOtherApps: true)
+  }
+  func advanced(_ json: String) {
+    studio.editor.string = json
+    studio.feedback.stringValue = ""
+    studio.apply = { [weak self] settings in
+      guard let self else { return }
+      self.gallery.draft.load(Data(self.studio.editor.string.utf8))
+      self.configure(settings)
+      self.show()
     }
     studio.showWindow(nil)
     NSApp.activate(ignoringOtherApps: true)
@@ -257,10 +294,10 @@ class App: NSObject, NSApplicationDelegate {
     status.button?.title = "🐉"
     let menu = NSMenu()
     for (title, action) in [
-      ("Customize…", #selector(customize)), ("Show dragon", #selector(show)),
-      ("Breathe fire", #selector(fire)),
+      ("Customize…", #selector(customize)), ("Show Touch Bar", #selector(show)),
+      ("Trigger animation", #selector(fire)),
       ("Pause or resume", #selector(pause)), ("Show Apple controls", #selector(hide)),
-      ("Quit dragon", #selector(quit)),
+      ("Quit GlowKeys", #selector(quit)),
     ] {
       menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
     }
@@ -295,6 +332,27 @@ class App: NSObject, NSApplicationDelegate {
     if CommandLine.arguments.contains("--check") {
       let example = try! Settings.decode(
         Data(contentsOf: Bundle.main.url(forResource: "Example", withExtension: "json")!))
+      let draft = Draft()
+      for theme in draft.themes {
+        draft.choose(theme)
+        let settings = try! Settings.decode(draft.data)
+        configure(settings)
+        precondition(
+          flight.scene == theme.scene
+            && controls.buttons[0].tint == (settings.accent ?? Controls.palette[0]))
+      }
+      draft.widgets = [["kind": "clock"], ["kind": "counter"]]
+      draft.choose(draft.themes[0])
+      precondition(draft.widgets.count == 2)
+      let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      draft.save(to: temp)
+      let saved = try! Data(contentsOf: temp)
+      draft.values["speed"] = 99
+      draft.save(to: temp)
+      let protected = try! Data(contentsOf: temp)
+      precondition(saved == protected)
+      try! FileManager.default.removeItem(at: temp)
+      print("PASS theme selection, widget preservation, atomic save and invalid input")
       studio.example()
       precondition(studio.editor.string.contains("frames"))
       studio.editor.string = "{"
@@ -342,6 +400,10 @@ class App: NSObject, NSApplicationDelegate {
     #else
       if let data = try? Data(contentsOf: Studio.file), let settings = try? Settings.decode(data) {
         configure(settings)
+      }
+      if CommandLine.arguments.contains("--gallery-only") {
+        customize()
+        return
       }
       guard installTray(tray) else {
         status.button?.title = "⚠️"
