@@ -4,6 +4,23 @@ Changes follow [Semantic Versioning](https://semver.org/). New entries go under 
 
 ## Unreleased
 
+### Added
+
+- Choose **Keep Touch Bar awake** in the dragon menu to keep your animation visible while you read. The option is off by default and requires the keyboard backlight timeout to be set to **Never**.
+- Save named layouts locally and preview, revert or delete them without changing the active strip.
+- Customize dragon colors, scenery, frame rate, clock format and individual widget details in the editor.
+
+### Changed
+
+- Use a native AppKit editor with six previews per page. Closing it releases the editor, image previews and timer.
+- Reuse the sky gradient, draw polygons directly and update clock text only when the minute changes.
+
+### Compatibility and testing
+
+- For Apple silicon MacBook Pro models with a 1004-point Touch Bar and macOS 14 or later. The ZIP is ad hoc signed and unnotarized. GlowKeys uses private macOS interfaces that may change.
+- While you’re idle, the optional keep-awake feature briefly changes the built-in keyboard backlight timeout to 59 seconds and restores **Never**. It can increase battery use and OLED wear. Your Mac’s display sleep and lock settings stay unchanged.
+- On an M1 MacBook Pro, the dragon kept moving past the usual 75-second idle cutoff. Automated checks cover the editor, saved layouts, widget controls and simulated dragon taps. Physical taps, slider adjustments, pause, switching to Apple controls and lock/wake transitions still need hands-on testing for this build.
+
 ## 0.2.0 — 2026-12-22
 
 ### Added

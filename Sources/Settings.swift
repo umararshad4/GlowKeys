@@ -69,11 +69,25 @@ struct Settings: Decodable {
   let badge: String
   let stars: Bool
   let radius: Double
+  let body, wing, flame: Int?
+  let planets, aliens, clock12: Bool
+  let fps: Int
   enum Key: String, CodingKey {
+    case body, wing, flame, planets, aliens, clock12, fps
     case widgets, speed, sky, accent, scene, style, density, badge, stars, radius
   }
   init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: Key.self)
+    body = try Self.color(c.decodeIfPresent(String.self, forKey: .body))
+    wing = try Self.color(c.decodeIfPresent(String.self, forKey: .wing))
+    flame = try Self.color(c.decodeIfPresent(String.self, forKey: .flame))
+    planets = try c.decodeIfPresent(Bool.self, forKey: .planets) ?? true
+    aliens = try c.decodeIfPresent(Bool.self, forKey: .aliens) ?? true
+    clock12 = try c.decodeIfPresent(Bool.self, forKey: .clock12) ?? false
+    fps = try c.decodeIfPresent(Int.self, forKey: .fps) ?? 16
+    guard [10, 16, 24].contains(fps) else {
+      throw Invalid("Choose 10, 16 or 24 frames per second.")
+    }
     scene = try c.decodeIfPresent(Scene.self, forKey: .scene) ?? .dragon
     style = try c.decodeIfPresent(ButtonLook.self, forKey: .style) ?? .neon
     density = try c.decodeIfPresent(Int.self, forKey: .density) ?? 3

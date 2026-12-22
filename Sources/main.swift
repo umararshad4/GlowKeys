@@ -15,12 +15,13 @@ func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ c: Int, _ a: CGFloat = 1, _
   ctx.fillEllipse(in: NSMakeRect(x - r, y - r * scale, 2 * r, 2 * r * scale))
 }
 func poly(_ c: Int, _ pts: [P], _ a: CGFloat = 1) {
-  let p = NSBezierPath()
-  p.move(to: pts[0])
-  for v in pts.dropFirst() { p.line(to: v) }
-  p.close()
-  ink(c, a).setFill()
-  p.fill()
+  let ctx = NSGraphicsContext.current!.cgContext
+  ctx.setFillColor(
+    red: CGFloat(c >> 16) / 255, green: CGFloat(c >> 8 & 255) / 255, blue: CGFloat(c & 255) / 255,
+    alpha: a)
+  ctx.addLines(between: pts)
+  ctx.closePath()
+  ctx.fillPath()
 }
 func pt(_ x: CGFloat, _ y: CGFloat) -> P { P(x: x, y: y) }
 final class Flight: NSView {
@@ -34,7 +35,10 @@ final class Flight: NSView {
   var accent = 0x69f2de, density = 3
   var badge = "KING"
   var stars = true
-  var sky = 0x351455
+  var bodyTint: Int?, wingTint: Int?, flameTint: Int?
+  var planets = true, aliens = true
+  var sky = 0x351455 { didSet { if sky != oldValue { background = nil } } }
+  private var background: NSGradient?
   var last = ProcessInfo.processInfo.systemUptime
   override var intrinsicContentSize: NSSize { NSSize(width: 610, height: 30) }
   override var acceptsFirstResponder: Bool { true }
@@ -100,7 +104,10 @@ final class Flight: NSView {
       let l = w + 50
       return n - floor(n / l) * l - 25
     }
-    NSGradient(colors: [ink(sky), ink(0x110d31), ink(0x040617)])!.draw(
+    if background == nil {
+      background = NSGradient(colors: [ink(sky), ink(0x110d31), ink(0x040617)])
+    }
+    background?.draw(
       in: NSMakeRect(0, 0, w, 30), angle: 90)
     for i in 0..<(stars ? density * 35 : 0) {
       let j = CGFloat(i)
@@ -116,7 +123,7 @@ final class Flight: NSView {
       landscape(w, t)
       return
     }
-    for i in 0..<3 {
+    for i in 0..<(planets ? 3 : 0) {
       let x = wrap(85 + CGFloat(i) * 216 - t * 2)
       let y: CGFloat = i == 1 ? 14 : 19
       let c = [0xff62b3, 0x836aff, 0x27dcff][i]
@@ -131,7 +138,7 @@ final class Flight: NSView {
       poly(0x6634ac, [pt(x - 10, 0), pt(x, h), pt(x + 9, 0)])
       poly(0x241346, [pt(x - 7, 0), pt(x, h), pt(x + 11, 0)])
     }
-    for i in 0..<3 {
+    for i in 0..<(aliens ? 3 : 0) {
       let x = wrap(190 + CGFloat(i) * 203 - t * 25)
       let y = 14 + 5 * sin(t * 2 + CGFloat(i) * 5)
       dot(x, y, 6, 0x64ffd0, 1, 0.87)
@@ -184,23 +191,23 @@ final class Flight: NSView {
         let fx = 22 + u * reach
         let fy = 1 + sin(j * 41 + t * 7) * u * 8 + u * u * 3
         let r = (1 - u) * 4.6 + 0.5
-        dot(fx, fy, r * 2, 0xff3912, 0.15, 0.9)
-        dot(fx, fy, r, i % 3 == 0 ? 0xffb000 : 0xff4615, 0.95, 0.76)
+        dot(fx, fy, r * 2, flameTint ?? 0xff3912, 0.15, 0.9)
+        dot(fx, fy, r, i % 3 == 0 ? 0xffb000 : flameTint ?? 0xff4615, 0.95, 0.76)
       }
       for i in 0..<27 {
         let u = CGFloat(i) / 27
         dot(
           22 + reach * u * 0.76, 1 + sin(u * 16 - t * 14) * u * 3, 3 * (1 - u),
-          i < 13 ? 0xfffbc2 : 0xffda28, 1, 0.75)
+          i < 13 ? 0xfffbc2 : flameTint ?? 0xffda28, 1, 0.75)
       }
     }
     let flap = sin(t * 8)
     let wing = 9 + 6 * flap
-    poly(0x8757ff, [pt(-4, 1), pt(5, wing), pt(15, wing + 1), pt(9, 4), pt(8, 0)])
+    poly(wingTint ?? 0x8757ff, [pt(-4, 1), pt(5, wing), pt(15, wing + 1), pt(9, 4), pt(8, 0)])
     for i in (0...32).reversed() {
       let u = CGFloat(i) / 32
       let y = sin(u * 6 - t * 5) * u * 5
-      dot(-10 - u * 32, y, 4 - 3.5 * u, 0x29e4d6)
+      dot(-10 - u * 32, y, 4 - 3.5 * u, bodyTint ?? 0x29e4d6)
       if i % 5 == 0 {
         poly(
           0xed79ff,
@@ -210,10 +217,10 @@ final class Flight: NSView {
     for dx: CGFloat in [-9, 4] {
       poly(0x14b5c2, [pt(dx - 3, -1), pt(dx + 3, -3), pt(dx, -8), pt(dx + 3, -9), pt(dx - 5, -9)])
     }
-    dot(0, 0, 14, 0x37f5cd, 1, 0.42)
+    dot(0, 0, 14, bodyTint ?? 0x37f5cd, 1, 0.42)
     dot(1, -2, 11, 0xffda85, 1, 0.29)
     poly(
-      0x2dfed8,
+      bodyTint ?? 0x2dfed8,
       [
         pt(4, 2), pt(12, 10), pt(19, 8), pt(24, 5), pt(24, 3), pt(16, 2), pt(23, 0), pt(21, -2),
         pt(10, -2),
@@ -226,8 +233,10 @@ final class Flight: NSView {
     let b = pt(-12, wing)
     let c = pt(-29, wing - 1)
     poly(0xff76f6, [a, b, c, pt(-23, wing - 6), pt(-21, 1), pt(-15, 4), pt(-10, 0)])
-    poly(0x923ffe, [a, pt(-12, wing - 1), pt(-25, wing - 2), pt(-20, 3), pt(-15, 5), pt(-10, 1)])
-    poly(0x51f8ed, [a, b, c, pt(-12, wing - 2)])
+    poly(
+      wingTint ?? 0x923ffe,
+      [a, pt(-12, wing - 1), pt(-25, wing - 2), pt(-20, 3), pt(-15, 5), pt(-10, 1)])
+    poly(bodyTint ?? 0x51f8ed, [a, b, c, pt(-12, wing - 2)])
   }
 }
 func layoutStrip(_ strip: NSView, _ flight: Flight, _ controls: Controls, _ settings: Settings)
@@ -243,7 +252,9 @@ func layoutStrip(_ strip: NSView, _ flight: Flight, _ controls: Controls, _ sett
     b.needsDisplay = true
   }
   return settings.widgets.enumerated().map { index, widget in
-    let tile = Tile(widget, accent: settings.accent, x: width + 4 + CGFloat(index * 80))
+    let tile = Tile(
+      widget, clock12: settings.clock12, accent: settings.accent, x: width + 4 + CGFloat(index * 80)
+    )
     strip.addSubview(tile)
     return tile
   }
@@ -258,37 +269,71 @@ class App: NSObject, NSApplicationDelegate {
   let controls = Controls()
   let strip = NSView(frame: NSMakeRect(0, 0, 1004, 30))
   var tiles = [Tile]()
-  lazy var studio = Studio()
+  private var activeStudio: Studio?
+  var studio: Studio {
+    if let activeStudio { return activeStudio }
+    let editor = Studio()
+    editor.onClose = { [weak self] in self?.activeStudio = nil }
+    activeStudio = editor
+    return editor
+  }
+  private var activeGallery: GalleryWindow?
+  private var timer: Timer?
+  private var idleTimer: Timer?
+  private var idleRefresh = IdleRefresh()
+  private let awakeKey = "KeepTouchBarAwake"
+  private let awakeItem = NSMenuItem(title: "Keep Touch Bar awake", action: nil, keyEquivalent: "")
+  private var fps = 16
   func configure(_ settings: Settings) {
     tiles.forEach { $0.removeFromSuperview() }
     tiles = layoutStrip(strip, flight, controls, settings)
+    if fps != settings.fps {
+      fps = settings.fps
+      if installed { startTimer() }
+    }
   }
-  lazy var gallery = GalleryWindow()
   @objc func customize() {
-    let draft = gallery.draft
-    if gallery.window?.isVisible != true, let data = try? Data(contentsOf: Studio.file) {
-      draft.load(data)
+    if let window = activeGallery {
+      window.showWindow(nil)
+    } else {
+      let window = GalleryWindow()
+      activeGallery = window
+      window.onClose = { [weak self] in self?.activeGallery = nil }
+      window.draft.apply = { [weak self] settings in
+        self?.configure(settings)
+        self?.show()
+      }
+      window.draft.advanced = { [weak self] json in self?.advanced(json) }
+      window.showWindow(nil)
     }
-    draft.apply = { [weak self] settings in
-      self?.configure(settings)
-      self?.show()
-    }
-    draft.advanced = { [weak self] json in self?.advanced(json) }
-    gallery.showWindow(nil)
     NSApp.activate(ignoringOtherApps: true)
   }
   func advanced(_ json: String) {
-    studio.editor.string = json
-    studio.feedback.stringValue = ""
-    studio.apply = { [weak self] settings in
-      guard let self else { return }
-      self.gallery.draft.load(Data(self.studio.editor.string.utf8))
+    let panel = studio
+    if panel.window?.isVisible != true {
+      panel.editor.string = json
+      panel.feedback.stringValue = ""
+    }
+    panel.apply = { [weak self, weak panel] settings in
+      guard let self, let panel else { return }
+      self.activeGallery?.reload(Data(panel.editor.string.utf8))
       self.configure(settings)
       self.show()
     }
-    studio.showWindow(nil)
+    panel.showWindow(nil)
     NSApp.activate(ignoringOtherApps: true)
-    studio.window?.makeFirstResponder(studio.editor)
+    panel.window?.makeFirstResponder(panel.editor)
+  }
+  func startTimer() {
+    timer?.invalidate()
+    let tick = Timer(timeInterval: 1 / Double(fps), repeats: true) { [weak self] _ in
+      guard let self, self.bar.isVisible, CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { return }
+      self.flight.step()
+      self.tiles.forEach { $0.update(self.flight.time) }
+    }
+    tick.tolerance = 0.005
+    timer = tick
+    RunLoop.main.add(tick, forMode: .common)
   }
   func applicationDidFinishLaunching(_ note: Notification) {
     status.button?.title = "🐉"
@@ -301,6 +346,11 @@ class App: NSObject, NSApplicationDelegate {
     ] {
       menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
     }
+    awakeItem.target = self
+    awakeItem.action = #selector(toggleAwake)
+    awakeItem.state = UserDefaults.standard.bool(forKey: awakeKey) ? .on : .off
+    awakeItem.toolTip = "Requires keyboard backlight timeout set to Never. Uses more battery."
+    menu.insertItem(awakeItem, at: 2)
     status.menu = menu
     let mainMenu = NSMenu()
     let edit = NSMenu(title: "Edit")
@@ -332,6 +382,7 @@ class App: NSObject, NSApplicationDelegate {
     if CommandLine.arguments.contains("--check") {
       let example = try! Settings.decode(
         Data(contentsOf: Bundle.main.url(forResource: "Example", withExtension: "json")!))
+      checkEditor()
       let draft = Draft()
       for theme in draft.themes {
         draft.choose(theme)
@@ -417,15 +468,7 @@ class App: NSObject, NSApplicationDelegate {
         }
       }
       flight.paused = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-      let timer = Timer(timeInterval: 1 / 16.0, repeats: true) { [weak self] _ in
-        guard let self, self.bar.isVisible, CGDisplayIsAsleep(CGMainDisplayID()) == 0 else {
-          return
-        }
-        self.flight.step()
-        self.tiles.forEach { $0.update(self.flight.time) }
-      }
-      timer.tolerance = 0.005
-      RunLoop.main.add(timer, forMode: .common)
+      startTimer()
     #endif
   }
   @objc func fire() {
@@ -433,8 +476,57 @@ class App: NSObject, NSApplicationDelegate {
     flight.fire(flight.position() < flight.bounds.midX ? flight.bounds.width - 55 : 55)
   }
   @objc func pause() { flight.paused.toggle() }
-  @objc func show() { if installed && !bar.isVisible { showBar(bar, tray) } }
-  @objc func hide() { if installed { hideBar(bar) } }
+  @objc func toggleAwake() {
+    awakeItem.state = awakeItem.state == .on ? .off : .on
+    UserDefaults.standard.set(awakeItem.state == .on, forKey: awakeKey)
+    updateIdleTimer()
+  }
+
+  private func updateIdleTimer() {
+    idleTimer?.invalidate()
+    idleTimer = nil
+    guard installed, awakeItem.state == .on else { return }
+    let timer = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.checkIdle() }
+    timer.tolerance = 0.5
+    idleTimer = timer
+    RunLoop.main.add(timer, forMode: .common)
+  }
+
+  private static var builtInDisplayAwake: Bool {
+    NSScreen.screens.contains { screen in
+      guard let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
+        as? CGDirectDisplayID else { return false }
+      return CGDisplayIsBuiltin(id) != 0 && CGDisplayIsAsleep(id) == 0
+    }
+  }
+
+  private static var sessionUnlocked: Bool {
+    guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+    return session["kCGSSessionOnConsoleKey"] as? Bool == true
+      && session["CGSSessionScreenIsLocked"] as? Bool != true
+  }
+
+  private func checkIdle() {
+    let idle = CGEventSource.secondsSinceLastEventType(
+      .combinedSessionState, eventType: CGEventType(rawValue: UInt32.max)!)
+    guard idleRefresh.isDue(now: ProcessInfo.processInfo.systemUptime, idle: idle,
+                            visible: bar.isVisible, awake: Self.builtInDisplayAwake,
+                            unlocked: Self.sessionUnlocked) else { return }
+    if !refreshTouchBarIdleTimer() {
+      awakeItem.toolTip = "Couldn’t refresh the Touch Bar. Set the keyboard backlight timeout to Never."
+    }
+  }
+
+  @objc func show() {
+    guard installed else { return }
+    if !bar.isVisible { showBar(bar, tray) }
+    updateIdleTimer()
+  }
+  @objc func hide() {
+    idleTimer?.invalidate()
+    idleTimer = nil
+    if installed { hideBar(bar) }
+  }
   @objc func quit() { NSApp.terminate(nil) }
   func applicationWillTerminate(_ notification: Notification) {
     hide()

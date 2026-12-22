@@ -27,12 +27,21 @@ final class Tile: NSButton {
     text.draw(at: pt(bounds.midX - text.size().width / 2, bounds.midY - text.size().height / 2))
   }
   var frozen = false
+  let clock12: Bool
+  var shownMinute: Int?
+  static let clockAM: DateFormatter = {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.dateFormat = "h:mm a"
+    return f
+  }()
   static let clock: DateFormatter = {
     let f = DateFormatter()
     f.dateFormat = "HH:mm"
     return f
   }()
-  init(_ widget: Settings.Widget, accent: Int?, x: CGFloat) {
+  init(_ widget: Settings.Widget, clock12: Bool, accent: Int?, x: CGFloat) {
+    self.clock12 = clock12
     self.widget = widget
     super.init(frame: NSMakeRect(x, 1, 76, 28))
     bezelStyle = .rounded
@@ -55,7 +64,12 @@ final class Tile: NSButton {
   func update(_ time: Double) {
     let text: String
     switch widget.kind {
-    case .clock: text = Self.clock.string(from: Date())
+    case .clock:
+      let date = Date()
+      let minute = Int(date.timeIntervalSince1970 / 60)
+      guard shownMinute != minute else { return }
+      shownMinute = minute
+      text = (clock12 ? Self.clockAM : Self.clock).string(from: date)
     case .frames:
       guard !frozen else { return }
       text = widget.frame(at: time)
@@ -65,7 +79,9 @@ final class Tile: NSButton {
   }
 }
 
-final class Studio: NSWindowController {
+final class Studio: NSWindowController, NSWindowDelegate {
+  var onClose: (() -> Void)?
+  func windowWillClose(_ notification: Notification) { onClose?() }
   let editor = NSTextView()
   let feedback = NSTextField(wrappingLabelWithString: "")
   var apply: ((Settings) -> Void)?
@@ -78,7 +94,8 @@ final class Studio: NSWindowController {
       contentRect: NSMakeRect(0, 0, 640, 470), styleMask: [.titled, .closable], backing: .buffered,
       defer: false)
     super.init(window: w)
-    w.title = "Customize GlowKeys"
+    w.delegate = self
+    w.title = "Advanced settings"
     w.center()
     let hint = NSTextField(
       labelWithString: "Add up to three widgets. Try the example or use {} to restore the dragon.")

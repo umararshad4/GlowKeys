@@ -1,311 +1,300 @@
-import SwiftUI
+import AppKit
 
-final class Draft: ObservableObject {
-  typealias Object = [String: Any]
-  @Published var category = "All"
-  @Published var query = ""
-  @Published var favoritesOnly = false
-  let themes: [Theme]
-  @Published var values: Object = [:] { didSet { message = "" } }
-  @Published var message = ""
-  @Published var selection = "Dragon Flight"
-  var apply: ((Settings) -> Void)?
-  var advanced: ((String) -> Void)?
-  init() {
-    let url = Bundle.main.url(forResource: "themes", withExtension: "json")!
-    themes = try! JSONDecoder().decode([Theme].self, from: Data(contentsOf: url))
-  }
-  var data: Data {
-    try! JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys])
-  }
-  var widgets: [Object] {
-    get { values["widgets"] as? [Object] ?? [] }
-    set { values["widgets"] = newValue }
-  }
-  func load(_ data: Data) {
-    guard (try? Settings.decode(data)) != nil,
-      let object = try? JSONSerialization.jsonObject(with: data) as? Object
-    else {
-      message = "Open Advanced to repair invalid settings."
-      return
+private let mint = ink(0x78f4d5)
+private let muted = ink(0xb8bbcc)
+
+/// Only the six visible cards own images. Decode the scene once into a small bitmap.
+final class ThemeCard: NSButton {
+  var selected = false { didSet { needsDisplay = true } }
+  let theme: Theme
+  private let art: NSImage
+  init(_ theme: Theme, index: Int) {
+    self.theme = theme
+    let size = NSSize(width: 232, height: 34)
+    art = NSImage(size: size)
+    super.init(frame: .zero)
+    title = ""
+    isBordered = false
+    tag = index
+    setAccessibilityLabel("Preview " + theme.name)
+    if let url = Bundle.main.url(forResource: String(index), withExtension: "png"),
+      let image = NSImage(contentsOf: url)
+    {
+      art.lockFocus()
+      let offset = theme.scene == .dragon ? 0.08 : 0.18
+      let source = NSMakeRect(
+        image.size.width * offset, 0, image.size.height * size.width / size.height,
+        image.size.height)
+      image.draw(in: NSRect(origin: .zero, size: size), from: source, operation: .copy, fraction: 1)
+      art.unlockFocus()
     }
-    values = object
-    selection = object["name"] as? String ?? (object.isEmpty ? "Dragon Flight" : "Custom")
   }
-  func choose(_ theme: Theme) {
-    selection = theme.name
-    values.merge([
-      "name": theme.name, "scene": theme.scene.rawValue, "sky": theme.sky, "speed": theme.speed,
-    ]) { _, new in new }
-    values["accent"] = theme.accent
-  }
-  func field<T>(_ key: String, _ fallback: T) -> Binding<T> {
-    Binding(get: { self.values[key] as? T ?? fallback }, set: { self.values[key] = $0 })
-  }
-  func save(to file: URL) {
-    do {
-      let snapshot = data
-      let settings = try Settings.decode(snapshot)
-      try FileManager.default.createDirectory(
-        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try snapshot.write(to: file, options: .atomic)
-      apply?(settings)
-      message = "Saved and applied."
-    } catch { message = error.localizedDescription }
+  required init?(coder: NSCoder) { fatalError() }
+  override func draw(_ dirtyRect: NSRect) {
+    let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 12, yRadius: 12)
+    ink(isHighlighted ? 0x34364c : selected ? 0x183534 : 0x20202e).setFill()
+    path.fill()
+    (selected ? mint : ink(0x303042)).setStroke()
+    path.lineWidth = selected ? 1.4 : 1
+    path.stroke()
+    let label = NSAttributedString(
+      string: theme.name,
+      attributes: [
+        .font: NSFont.systemFont(ofSize: 14, weight: .semibold), .foregroundColor: NSColor.white,
+      ])
+    label.draw(at: pt(13, 11))
+    let caption =
+      theme.scene.rawValue.capitalized + "    ·    " + String(format: "%.2g×", theme.speed)
+    NSAttributedString(
+      string: caption,
+      attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: selected ? mint : muted]
+    ).draw(at: pt(13, 81))
+    let box = NSMakeRect(13, 37, 232, 35)
+    NSBezierPath(roundedRect: box, xRadius: 5, yRadius: 5).addClip()
+    art.draw(in: box, from: .zero, operation: .copy, fraction: 1, respectFlipped: true, hints: nil)
   }
 }
 
-struct StripPreview: NSViewRepresentable {
-  let settings: Settings
-  class Surface: NSView {
-    let flight = Flight()
-    let controls = Controls()
-    var tiles = [Tile]()
-    var timer: Timer?
-    override init(frame: NSRect) {
-      super.init(frame: frame)
-      addSubview(flight)
-      addSubview(controls)
-      flight.clipsToBounds = true
-      controls.frame.origin = pt(660, 0)
-    }
-    required init?(coder: NSCoder) { fatalError() }
-    override func layout() {
-      super.layout()
-      bounds = NSMakeRect(0, 0, 1004, 30)
-    }
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
-    override func viewDidMoveToWindow() {
-      timer?.invalidate()
-      guard window != nil else { return }
-      timer = Timer.scheduledTimer(withTimeInterval: 1 / 16.0, repeats: true) { [weak self] timer in
-        guard let self else {
-          timer.invalidate()
-          return
-        }
-        guard self.window?.isVisible == true,
-          !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        else { return }
-        self.flight.step()
-        self.tiles.forEach { $0.update(self.flight.time) }
-      }
-    }
-  }
-  func makeNSView(context: Context) -> Surface { Surface(frame: NSMakeRect(0, 0, 1004, 30)) }
-  func updateNSView(_ view: Surface, context: Context) {
-    view.tiles.forEach { $0.removeFromSuperview() }
-    view.tiles = layoutStrip(view, view.flight, view.controls, settings)
-  }
-}
-
-struct Gallery: View {
-  @ObservedObject var draft: Draft
-  @AppStorage("favorites") private var saved = ""
-  private var favorites: Set<String> { Set(saved.split(separator: "|").map(String.init)) }
-  private var filtered: [Theme] {
-    draft.themes.filter {
-      $0.matches(draft.query, category: draft.category)
-        && (!draft.favoritesOnly || favorites.contains($0.name))
-    }
-  }
-  private let widgets: [(String, Draft.Object)] = [
-    ("Local time", ["kind": "clock"]), ("XP counter", ["kind": "counter", "label": "XP"]),
-    ("Coffee count", ["kind": "counter", "label": "☕"]),
-    ("Starlight", ["kind": "frames", "frames": ["✦ · ·", "· ✦ ·", "· · ✦", "· ✦ ·"]]),
-    ("Moon phases", ["kind": "frames", "frames": ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"]]),
-    ("Heartbeat", ["kind": "frames", "frames": ["♡", "♥", "♡", "·"]]),
-    ("Wave", ["kind": "frames", "frames": ["▁▃▅▇", "▃▅▇▅", "▅▇▅▃", "▇▅▃▁"]]),
-  ]
-  func picker(_ key: String, _ label: String, _ fallback: Int) -> some View {
-    ColorPicker(
-      label,
-      selection: Binding(
-        get: {
-          let hex = (try? Settings.color(draft.values[key] as? String)) ?? fallback
-          return Color(nsColor: ink(hex))
-        },
-        set: { color in
-          guard let c = NSColor(color).usingColorSpace(.sRGB) else { return }
-          draft.values[key] = String(
-            format: "#%02X%02X%02X", Int(c.redComponent * 255), Int(c.greenComponent * 255),
-            Int(c.blueComponent * 255))
-        }), supportsOpacity: false)
-  }
-  var inspector: some View {
-    Form {
-      Section("Motion") {
-        Picker("Animation", selection: draft.field("scene", "dragon")) {
-          ForEach(Scene.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0.rawValue) }
-        }
-        Slider(value: draft.field("speed", 1.0), in: 0.25...3, step: 0.05) {
-          Text("Speed \(draft.field("speed",1.0).wrappedValue,specifier:"%.2f")×")
-        }
-        Stepper(
-          "Density  \(draft.field("density",3).wrappedValue)", value: draft.field("density", 3),
-          in: 1...5)
-        Toggle("Stars", isOn: draft.field("stars", true))
-        if draft.field("scene", "dragon").wrappedValue == "dragon" {
-          TextField("Badge", text: draft.field("badge", "KING")).help("One to four characters")
-        }
-      }
-      Section("Appearance") {
-        HStack {
-          picker("sky", "Sky", 0x351455)
-          Spacer()
-          picker("accent", "Accent", 0x69f2de)
-        }
-        Toggle(
-          "Multicolor buttons",
-          isOn: Binding(
-            get: { draft.values["accent"] == nil },
-            set: { draft.values["accent"] = $0 ? nil : "#69F2DE" }))
-        Picker("Buttons", selection: draft.field("style", "neon")) {
-          ForEach(ButtonLook.allCases, id: \.self) {
-            Text($0.rawValue.capitalized).tag($0.rawValue)
-          }
-        }.pickerStyle(.segmented)
-        Slider(value: draft.field("radius", 8.0), in: 0...14, step: 1) { Text("Corners") }
-      }
-      Section("Widgets · \(draft.widgets.count) of 3") {
-        ForEach(draft.widgets.indices, id: \.self) { i in
-          let item = draft.widgets[i]
-          HStack {
-            Text((item["label"] as? String) ?? (item["frames"] as? [String])?.first ?? "Clock")
-            Spacer()
-            Button {
-              draft.widgets.swapAt(i, i - 1)
-            } label: {
-              Image(systemName: "arrow.up")
-            }.disabled(i == 0).help("Move up")
-            Button {
-              draft.widgets.remove(at: i)
-            } label: {
-              Image(systemName: "xmark")
-            }.help("Remove widget")
-          }.buttonStyle(.borderless)
-        }
-        Menu("Add widget") {
-          ForEach(widgets.indices, id: \.self) { i in
-            Button(widgets[i].0) { draft.widgets.append(widgets[i].1) }
-          }
-        }.disabled(draft.widgets.count >= 3)
-      }
-    }.formStyle(.grouped).frame(width: 316)
-  }
-  func card(_ theme: Theme) -> some View {
-    let selected = theme.name == draft.selection
-    return VStack(alignment: .leading, spacing: 9) {
-      HStack {
-        Text(theme.name).font(.headline)
-        Spacer()
-        Button {
-          var next = favorites
-          if !next.insert(theme.name).inserted { next.remove(theme.name) }
-          saved = next.sorted().joined(separator: "|")
-        } label: {
-          Image(systemName: favorites.contains(theme.name) ? "heart.fill" : "heart")
-            .foregroundStyle(.pink)
-        }
-        .buttonStyle(.plain).accessibilityLabel("Favorite \(theme.name)")
-      }
-      Button {
-        draft.choose(theme)
-      } label: {
-        VStack(alignment: .leading, spacing: 8) {
-          if let index = draft.themes.firstIndex(where: { $0.name == theme.name }),
-            let url = Bundle.main.url(forResource: String(index), withExtension: "png"),
-            let image = NSImage(contentsOf: url)
-          {
-            GeometryReader { geo in
-              Image(nsImage: image).resizable().scaledToFill().frame(
-                width: geo.size.width, height: 34, alignment: .leading
-              ).clipped()
-            }.frame(height: 34).clipShape(RoundedRectangle(cornerRadius: 6))
-          }
-          HStack {
-            Text(theme.scene.rawValue.capitalized).foregroundStyle(.secondary)
-            Spacer()
-            Text("\(theme.speed,specifier:"%.2g")×")
-            if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(.mint) }
-          }.font(.caption)
-        }.contentShape(Rectangle())
-      }.buttonStyle(.plain).accessibilityLabel("Preview \(theme.name)")
-    }.padding(12).background(
-      .white.opacity(selected ? 0.12 : 0.05), in: RoundedRectangle(cornerRadius: 12)
-    )
-    .overlay(
-      RoundedRectangle(cornerRadius: 12).stroke(selected ? Color.mint : Color.white.opacity(0.1)))
-  }
-  var browser: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      HStack {
-        Image(systemName: "magnifyingglass")
-        TextField("Search themes or animations", text: $draft.query).textFieldStyle(.plain)
-        Toggle("Favorites", isOn: $draft.favoritesOnly).toggleStyle(.button)
-      }
-      Picker("Category", selection: $draft.category) {
-        ForEach(["All"] + Set(draft.themes.map(\.category)).sorted(), id: \.self) { Text($0) }
-      }.pickerStyle(.segmented).labelsHidden()
-      if filtered.isEmpty {
-        ContentUnavailableView {
-          Label("No matching themes", systemImage: "magnifyingglass")
-        } actions: {
-          Button("Clear filters") {
-            draft.query = ""
-            draft.category = "All"
-            draft.favoritesOnly = false
-          }
-        }
-      } else {
-        ScrollView {
-          LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            ForEach(filtered, id: \.name) { card($0) }
-          }.padding(2)
-        }
-      }
-    }.padding(20)
-  }
-  var body: some View {
-    VStack(spacing: 0) {
-      HStack {
-        Text("GlowKeys").font(.title2.bold())
-        Text(" /  " + draft.selection).foregroundStyle(.secondary)
-        Spacer()
-        Button("Advanced…") { draft.advanced?(String(decoding: draft.data, as: UTF8.self)) }
-      }.padding(.horizontal, 20).padding(.vertical, 12)
-      if let valid = try? Settings.decode(draft.data) {
-        StripPreview(settings: valid).frame(height: 30).background(.black).clipShape(
-          RoundedRectangle(cornerRadius: 7)
-        ).padding(.horizontal, 20)
-      } else {
-        Text("Check your settings to preview this theme.").frame(height: 30)
-      }
-      HStack(spacing: 0) {
-        browser
-        Divider()
-        inspector
-      }
-      Divider()
-      HStack {
-        Button("Defaults") { draft.load(Data("{}".utf8)) }
-        Text(draft.message).foregroundStyle(.secondary)
-        Spacer()
-        Button("Save and apply") { draft.save(to: Studio.file) }.keyboardShortcut(.defaultAction)
-          .buttonStyle(.borderedProminent)
-      }.padding(16)
-    }.frame(width: 924, height: 638).preferredColorScheme(.dark)
-  }
-}
-final class GalleryWindow: NSWindowController {
-  let draft = Draft()
-  init() {
+final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDelegate {
+  let draft: Draft
+  let library = NSView(), panel = NSView(), preview = NSView()
+  let query = NSSearchField(), selection = NSTextField(labelWithString: ""),
+    message = NSTextField(labelWithString: "")
+  let pageInfo = NSTextField(labelWithString: "")
+  let choices = NSSegmentedControl(), tabs = NSSegmentedControl()
+  let favorite = NSButton(), back = NSButton(), next = NSButton()
+  let flight = Flight(), controls = Controls()
+  var tiles = [Tile]()
+  var timer: Timer?
+  var page = 0
+  var slot = 0
+  var onClose: (() -> Void)?
+  var valid = true
+  let categories = ["All", "Fantasy", "Sky", "Water", "Garden", "Space", "Digital"]
+  var cards = [ThemeCard]()
+  var inspectors = [String: NSControl]()
+  let content = NSView()
+  var presets = NSPopUpButton()
+  let settingsURL: URL
+  init(file: URL = Studio.file, draft: Draft = Draft()) {
+    self.draft = draft
+    settingsURL = file
     let window = NSWindow(
-      contentRect: NSMakeRect(0, 0, 924, 638), styleMask: [.titled, .closable, .miniaturizable],
+      contentRect: NSMakeRect(0, 0, 960, 624), styleMask: [.titled, .closable, .miniaturizable],
       backing: .buffered, defer: false)
     super.init(window: window)
     window.title = "Customize GlowKeys"
-    window.contentView = NSHostingView(rootView: Gallery(draft: draft))
+    window.delegate = self
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.backgroundColor = ink(0x11111b)
+    window.contentView = content
     window.center()
+    if let data = try? Data(contentsOf: file) { draft.load(data) }
+    label("GlowKeys", content, 22, 576, 129, 23, .bold)
+    selection.font = .systemFont(ofSize: 14, weight: .medium)
+    selection.textColor = mint
+    put(selection, content, 155, 583, 264, 21)
+    put(presets, content, 448, 577, 159, 30)
+    refreshPresets()
+    button("Save layout…", content, 611, 577, 120, #selector(saveLayout))
+    button("Advanced…", content, 742, 577, 105, #selector(advanced))
+    button("Revert", content, 853, 577, 85, #selector(revert))
+    put(preview, content, 22, 530, 916, 30)
+    preview.bounds = NSMakeRect(0, 0, 1004, 30)
+    preview.wantsLayer = true
+    preview.layer?.backgroundColor = NSColor.black.cgColor
+    preview.layer?.cornerRadius = 7
+    flight.clipsToBounds = true
+    controls.frame.origin = pt(660, 0)
+    for b in controls.buttons {
+      b.target = self
+      b.action = #selector(previewHelp)
+    }
+    preview.addSubview(flight)
+    preview.addSubview(controls)
+    put(query, content, 22, 476, 417, 31)
+    query.placeholderString = "Search 24 themes or animations"
+    query.delegate = self
+    favorite.title = "♥  Favorites"
+    favorite.setButtonType(.toggle)
+    favorite.bezelStyle = .rounded
+    bind(favorite, #selector(filterChanged))
+    put(favorite, content, 444, 477, 110, 30)
+    segments(choices, categories, content, 22, 437, 532, #selector(filterChanged))
+    put(library, content, 22, 84, 532, 345)
+    for (b, title, x) in [(back, "Previous", 22), (next, "Next", 467)] {
+      b.title = title
+      b.bezelStyle = .rounded
+      bind(b, #selector(changePage(_:)))
+      put(b, content, CGFloat(x), 51, 87, 29)
+    }
+    put(pageInfo, content, 117, 57, 345, 18)
+    pageInfo.alignment = .center
+    pageInfo.textColor = muted
+    segments(tabs, ["Scene", "Style", "Widgets"], content, 582, 476, 356, #selector(showPanel))
+    put(panel, content, 582, 58, 356, 404)
+    panel.wantsLayer = true
+    panel.layer?.backgroundColor = ink(0x20202e).cgColor
+    panel.layer?.cornerRadius = 12
+    button("Defaults", content, 19, 11, 96, #selector(defaults))
+    put(message, content, 127, 15, 630, 20)
+    message.font = .systemFont(ofSize: 12)
+    message.textColor = muted
+    let apply = button("Save and apply", content, 794, 9, 147, #selector(save))
+    apply.keyEquivalent = "\r"
+    refresh()
+    if !draft.message.isEmpty { message.stringValue = draft.message }
+    flight.paused = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    timer = Timer.scheduledTimer(withTimeInterval: 1 / 12, repeats: true) { [weak self] timer in
+      guard let self else {
+        timer.invalidate()
+        return
+      }
+      guard self.window?.occlusionState.contains(.visible) == true else { return }
+      self.flight.step()
+      self.tiles.forEach { $0.update(self.flight.time) }
+    }
   }
   required init?(coder: NSCoder) { fatalError() }
+  func windowWillClose(_ notification: Notification) {
+    timer?.invalidate()
+    timer = nil
+    onClose?()
+  }
+  func put(_ view: NSView, _ parent: NSView, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat)
+  {
+    view.frame = NSMakeRect(x, y, w, h)
+    parent.addSubview(view)
+  }
+  func bind(_ control: NSControl, _ selector: Selector) {
+    control.target = self
+    control.action = selector
+  }
+  @discardableResult func label(
+    _ text: String, _ parent: NSView, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat,
+    _ size: CGFloat = 13, _ weight: NSFont.Weight = .regular
+  ) -> NSTextField {
+    let l = NSTextField(labelWithString: text)
+    l.font = .systemFont(ofSize: size, weight: weight)
+    put(l, parent, x, y, width, ceil(size * 1.4))
+    return l
+  }
+  @discardableResult func button(
+    _ title: String, _ parent: NSView, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ action: Selector
+  ) -> NSButton {
+    let b = NSButton(title: title, target: self, action: action)
+    put(b, parent, x, y, w, 30)
+    return b
+  }
+  func segments(
+    _ c: NSSegmentedControl, _ titles: [String], _ parent: NSView, _ x: CGFloat, _ y: CGFloat,
+    _ width: CGFloat, _ selector: Selector
+  ) {
+    c.segmentCount = titles.count
+    for (i, title) in titles.enumerated() { c.setLabel(title, forSegment: i) }
+    c.segmentDistribution = .fillEqually
+    c.selectedSegment = 0
+    bind(c, selector)
+    put(c, parent, x, y, width, 30)
+  }
+  func refresh() {
+    slot = min(slot, max(0, draft.widgets.count - 1))
+    renderCards()
+    showPanel()
+    updatePreview()
+  }
+  func reload(_ data: Data) {
+    draft.message = ""
+    draft.load(data)
+    refresh()
+  }
+  func updatePreview() {
+    do {
+      let settings = try Settings.decode(draft.data)
+      tiles.forEach { $0.removeFromSuperview() }
+      tiles = layoutStrip(preview, flight, controls, settings)
+      selection.stringValue = draft.selection
+      valid = true
+      message.textColor = muted
+      message.stringValue = "Preview only. Save and apply to change your Touch Bar."
+    } catch {
+      valid = false
+      message.textColor = .systemOrange
+      message.stringValue = error.localizedDescription
+    }
+  }
+  @objc func previewHelp() {
+    message.stringValue =
+      "Adjust buttons in Style. Preview buttons leave your Mac’s settings unchanged."
+  }
+  @objc func filterChanged() {
+    draft.category = categories[choices.selectedSegment]
+    draft.query = query.stringValue.trimmingCharacters(in: .whitespaces)
+    draft.favoritesOnly = favorite.state == .on
+    page = 0
+    renderCards()
+  }
+  @objc func clearFilters() {
+    choices.selectedSegment = 0
+    query.stringValue = ""
+    favorite.state = .off
+    filterChanged()
+  }
+  @objc func changePage(_ sender: NSButton) {
+    page += sender === back ? -1 : 1
+    renderCards()
+  }
+  func renderCards() {
+    library.subviews.forEach { $0.removeFromSuperview() }
+    cards.removeAll()
+    let results = draft.matches
+    let pages = max(1, (results.count + 5) / 6)
+    page = min(max(0, page), pages - 1)
+    back.isEnabled = page > 0
+    next.isEnabled = page + 1 < pages
+    pageInfo.stringValue =
+      "\(results.count) \(results.count==1 ? "theme":"themes")    ·    Page \(page+1) of \(pages)"
+    if results.isEmpty {
+      label("No matching themes", library, 0, 198, 532, 17, .semibold).alignment = .center
+      button("Clear filters", library, 193, 149, 146, #selector(clearFilters))
+    }
+    for (i, index) in results.dropFirst(page * 6).prefix(6).enumerated() {
+      let theme = draft.themes[index]
+      let x = CGFloat((i % 2) * 272)
+      let y = CGFloat(233 - (i / 2) * 115)
+      let card = ThemeCard(theme, index: index)
+      card.selected = draft.selection == theme.name
+      bind(card, #selector(selectTheme(_:)))
+      put(card, library, x, y, 258, 107)
+      cards.append(card)
+      let liked = draft.favorites.contains(theme.name)
+      let heart = button(liked ? "♥" : "♡", library, x + 218, y + 72, 32, #selector(like(_:)))
+      heart.isBordered = false
+      heart.tag = index
+      heart.contentTintColor = liked ? .systemPink : muted
+      heart.font = .systemFont(ofSize: 20)
+      heart.setAccessibilityLabel((liked ? "Unfavorite " : "Favorite ") + theme.name)
+    }
+  }
+  @objc func like(_ button: NSButton) {
+    draft.toggleFavorite(draft.themes[button.tag].name)
+    renderCards()
+  }
+  @objc func selectTheme(_ card: ThemeCard) {
+    draft.choose(card.theme)
+    cards.forEach { $0.selected = $0 === card }
+    showPanel()
+    updatePreview()
+  }
+  @objc func save() {
+    draft.save(to: settingsURL)
+    message.stringValue = draft.message
+  }
+  @objc func revert() { reload((try? Data(contentsOf: settingsURL)) ?? Data("{}".utf8)) }
+  @objc func defaults() { reload(Data("{}".utf8)) }
+  @objc func advanced() { draft.advanced?(String(decoding: draft.data, as: UTF8.self)) }
+  func controlTextDidChange(_ obj: Notification) {
+    guard let field = obj.object as? NSTextField else { return }
+    if field === query { filterChanged() } else { edit(field) }
+  }
 }

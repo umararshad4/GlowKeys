@@ -3,6 +3,11 @@ import AppKit
 extension Flight {
   func setScene(_ s: Settings) {
     scene = s.scene
+    planets = s.planets
+    aliens = s.aliens
+    bodyTint = s.body
+    wingTint = s.wing
+    flameTint = s.flame
     stars = s.stars
     density = s.density
     badge = s.badge

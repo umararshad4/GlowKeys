@@ -70,3 +70,50 @@ BOOL setLight(float value) {
   return writeLight &&
          writeLight(CGMainDisplayID(), fmaxf(.05, fminf(1, value))) == 0;
 }
+
+@protocol KeyboardLighting <NSObject>
+- (NSArray<NSNumber *> *)copyKeyboardBacklightIDs;
+- (BOOL)isKeyboardBuiltIn:(uint64_t)keyboard;
+- (double)idleDimTimeForKeyboard:(uint64_t)keyboard;
+- (BOOL)setIdleDimTime:(double)seconds forKeyboard:(uint64_t)keyboard;
+@end
+
+// TouchBarServer re-arms its own idle timer when the keyboard timeout changes.
+// Only refresh from Never (0). Never replace a user's finite keyboard timeout.
+static BOOL refreshKeyboard(id<KeyboardLighting> client, uint64_t keyboard) {
+  if (![client isKeyboardBuiltIn:keyboard] || [client idleDimTimeForKeyboard:keyboard] != 0)
+    return NO;
+  if (![client setIdleDimTime:59 forKeyboard:keyboard])
+    return NO;
+
+  // Keep the two writes synchronous. Retry a failed restore only while our
+  // temporary value is still current.
+  for (int attempt = 0; attempt < 3; ++attempt) {
+    double current = [client idleDimTimeForKeyboard:keyboard];
+    if (current != 59)
+      return current == 0;
+    [client setIdleDimTime:0 forKeyboard:keyboard];
+  }
+  return [client idleDimTimeForKeyboard:keyboard] == 0;
+}
+
+BOOL refreshTouchBarIdleTimer(void) {
+  static Class keyboardClass;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    if (dlopen("/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness",
+               RTLD_LAZY))
+      keyboardClass = NSClassFromString(@"KeyboardBrightnessClient");
+  });
+  id<KeyboardLighting> client = [keyboardClass new];
+  if (![client respondsToSelector:@selector(copyKeyboardBacklightIDs)] ||
+      ![client respondsToSelector:@selector(isKeyboardBuiltIn:)] ||
+      ![client respondsToSelector:@selector(idleDimTimeForKeyboard:)] ||
+      ![client respondsToSelector:@selector(setIdleDimTime:forKeyboard:)])
+    return NO;
+  for (NSNumber *identifier in [client copyKeyboardBacklightIDs]) {
+    if (refreshKeyboard(client, identifier.unsignedLongLongValue))
+      return YES;
+  }
+  return NO;
+}

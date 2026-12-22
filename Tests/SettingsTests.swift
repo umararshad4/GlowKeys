@@ -20,7 +20,14 @@ import Foundation
     }
     precondition(standard.scene == .dragon && standard.badge == "KING")
     precondition(themes.filter { $0.matches("tide", category: "Water") }.count == 1)
+    let custom = try parse(
+      ##"{"body":"#FF7788","wing":"#EE2233","flame":"#FF0000","aliens":false,"planets":false,"fps":10,"clock12":true}"##
+    )
+    precondition(custom.body == 0xFF7788 && custom.wing == 0xEE2233 && custom.flame == 0xFF0000)
+    precondition(!custom.aliens && !custom.planets && custom.fps == 10 && custom.clock12)
+    precondition(standard.fps == 16 && standard.body == nil && standard.aliens && standard.planets)
     for invalid in [
+      #"{"body":"banana"}"#, #"{"fps":0}"#, #"{"fps":999}"#,
       #"{"scene":"bad"}"#, #"{"density":0}"#, #"{"badge":"TOO LONG"}"#, #"{"style":"broken"}"#,
       #"{"speed":0}"#, #"{"accent":"blue"}"#, #"{"widgets":[{}]}"#,
       #"{"widgets":[{"kind":"script"}]}"#, #"{"widgets":[{"kind":"frames","frames":[]}]}"#,

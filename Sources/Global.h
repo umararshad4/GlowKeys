@@ -5,3 +5,4 @@ void hideBar(NSTouchBar *_Nonnull bar);
 void removeTray(NSTouchBarItem *_Nonnull item);
 float brightness(void);
 BOOL setLight(float value);
+BOOL refreshTouchBarIdleTimer(void);
