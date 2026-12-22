@@ -1,0 +1,10 @@
+{
+  "accent": "#5EFCE8",
+  "sky": "#411963",
+  "speed": 1.2,
+  "widgets": [
+    { "kind": "frames", "frames": ["✦ · ·", "· ✦ ·", "· · ✦", "· ✦ ·"], "interval": 0.35, "color": "#FFD16B" },
+    { "kind": "counter", "label": "XP", "color": "#FF87C8" },
+    { "kind": "clock" }
+  ]
+}

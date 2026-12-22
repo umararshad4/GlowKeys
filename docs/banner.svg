@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="222" viewBox="0 0 1120 222" role="img" aria-label="GlowKeys — A tiny universe on your Touch Bar">
+<defs>
+ <linearGradient id="sky" x2="1" y2=".45"><stop stop-color="#070820"/><stop offset=".68" stop-color="#1b1346"/><stop offset="1" stop-color="#471960"/></linearGradient>
+ <linearGradient id="type"><stop stop-color="#77fff2"/><stop offset="1" stop-color="#b8a4ff"/></linearGradient>
+ <linearGradient id="moon" x2=".65" y2="1"><stop stop-color="#ffd591"/><stop offset=".5" stop-color="#ff609c"/><stop offset="1" stop-color="#6733bf"/></linearGradient>
+ <pattern id="stars" width="154" height="87" patternUnits="userSpaceOnUse"><path fill="#a9d3ff" d="M18 26h2v2h-2zM87 12h1v1h-1zM51 64h2v2h-2zM139 47h1v1h-1z"/></pattern>
+ <path id="spark" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>
+</defs>
+<rect width="1120" height="222" rx="22" fill="url(#sky)"/>
+<rect width="1120" height="222" rx="22" fill="url(#stars)"/>
+<g transform="translate(906 105) rotate(-19)">
+ <ellipse rx="158" ry="23" stroke="#fca9ff" stroke-width="7" fill="none"/>
+ <circle r="76" fill="url(#moon)"/>
+ <path d="M-158 0a158 23 0 0 0 316 0" fill="none" stroke="#ffdbfa" stroke-width="7"/>
+ <circle cx="-22" cy="-36" r="12" fill="#ffefc0" opacity=".28"/>
+</g>
+<g fill="#b9fff4"><use href="#spark" x="710" y="70"/><use href="#spark" x="1070" y="128"/><use href="#spark" x="624" y="153"/></g>
+<path d="M552 222 677 181 706 201 780 175 833 213 950 182 994 199 1072 162 1120 183V200Q1120 222 1098 222Z" fill="#120d30"/>
+<g font-family="Verdana,DejaVu Sans,sans-serif">
+<text x="56" y="53" fill="#ffca69" font-weight="bold" font-size="14" letter-spacing="4">MACBOOK PRO  /  TOUCH BAR</text>
+<text x="50" y="139" fill="url(#type)" font-size="87" font-weight="bold" letter-spacing="-5">GlowKeys</text>
+<text x="56" y="185" fill="#ddd8ff" font-size="22">A tiny universe on your Touch Bar.</text>
+</g></svg>
