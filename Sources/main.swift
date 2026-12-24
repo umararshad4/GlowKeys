@@ -62,7 +62,7 @@ final class Flight: NSView {
   var kingUntil: CGFloat = -1
   var crowned: Bool { time < kingUntil }
   func tap(_ x: CGFloat) {
-    if scene == .dragon && abs(x - position()) <= 43 {
+    if scene.isAnimal && abs(x - position()) <= CGFloat(scene.hitRadius) {
       kingUntil = time + 2
       needsDisplay = true
       if paused {
@@ -119,8 +119,12 @@ final class Flight: NSView {
         dot(x, y, 0.28, 0xffffff, 1, 6)
       }
     }
-    if scene != .dragon {
+    if !scene.isAnimal {
       landscape(w, t)
+      return
+    }
+    if scene != .dragon {
+      drawCreature(w, t)
       return
     }
     for i in 0..<(planets ? 3 : 0) {
@@ -443,6 +447,20 @@ class App: NSObject, NSApplicationDelegate {
       flight.step()
       precondition(flight.aim == nil)
       print("PASS KING tap and expiry, flight, fire left and right, return to cruise")
+      for animal in [Scene.phoenix, .whale, .jellyfish] {
+        configure(try! Settings.decode(Data("{\"scene\":\"\(animal.rawValue)\"}".utf8)))
+        flight.frame = NSMakeRect(0, 0, 610, 30)
+        flight.time = 0
+        flight.tap(flight.position() + CGFloat(animal.hitRadius) - 1)
+        precondition(flight.crowned && flight.aim == nil, animal.rawValue)
+        flight.time = 2.1
+        precondition(!flight.crowned)
+        flight.time = 0
+        flight.tap(480)
+        flight.time = 0.5
+        precondition(flight.position() == 395, animal.rawValue)
+      }
+      print("PASS tap-to-crown and tap-to-lure for phoenix, whale and jellyfish")
       exit(0)
     }
     #if DEMO

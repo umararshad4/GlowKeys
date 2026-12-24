@@ -1,5 +1,9 @@
 import AppKit
 
+private let fpsTitles = [
+  "10 fps · Eco", "16 fps · Default", "24 fps · Smooth", "30 fps · Fluid", "60 fps · Ultra",
+]
+
 extension GalleryWindow {
   func control(_ view: NSControl, _ key: String, _ name: String, _ y: CGFloat) {
     let caption = label(name, panel, 17, y + 5, 128)
@@ -62,8 +66,7 @@ extension GalleryWindow {
       )
       range("speed", "Speed", 0.25, 3, values["speed"] as? Double ?? 1, 316)
       range("density", "Density", 1, 5, Double(values["density"] as? Int ?? 3), 278)
-      menu(
-        "fps", "Frame rate", ["10 fps · Eco", "16 fps · Default", "24 fps · Smooth"], fpsLabel, 237)
+      menu("fps", "Frame rate", fpsTitles, fpsLabel, 237)
       toggle("stars", "Show stars", true, 201)
       if scene == "dragon" {
         text("badge", "Badge", values["badge"] as? String ?? "KING", 156)
@@ -83,21 +86,21 @@ extension GalleryWindow {
         "style", "Button style", ButtonLook.allCases.map { $0.rawValue.capitalized },
         (values["style"] as? String ?? "neon").capitalized, 241)
       range("radius", "Corner radius", 0, 14, values["radius"] as? Double ?? 8, 204)
-      if scene == "dragon" {
-        color("body", "Dragon", values["body"] as? String, 0x37f5cd, 159)
-        color("wing", "Wings", values["wing"] as? String, 0x923ffe, 119)
-        color("flame", "Fire", values["flame"] as? String, 0xff4615, 79)
+      if let animal = Scene(rawValue: scene), animal.isAnimal {
+        let accentColor = (try? Settings.color(values["accent"] as? String)) ?? 0x69f2de
+        let tints = animal.tints(accent: accentColor)
+        let names = animal.tintNames
+        color("body", names.0, values["body"] as? String, tints.body, 159)
+        color("wing", names.1, values["wing"] as? String, tints.wing, 119)
+        color("flame", names.2, values["flame"] as? String, tints.glow, 79)
       }
       button("Reset colors", panel, 14, 16, 131, #selector(resetColors))
     default: widgetPanel()
     }
   }
   private var fpsLabel: String {
-    switch draft.values["fps"] as? Int {
-    case 10: return "10 fps · Eco"
-    case 24: return "24 fps · Smooth"
-    default: return "16 fps · Default"
-    }
+    let rate = draft.values["fps"] as? Int ?? 16
+    return fpsTitles[Settings.frameRates.firstIndex(of: rate) ?? 1]
   }
   private func hint(_ text: String) {
     let field = NSTextField(wrappingLabelWithString: text)
@@ -128,7 +131,7 @@ extension GalleryWindow {
     switch sender {
     case let menu as NSPopUpButton:
       if key == "fps" {
-        value = [10, 16, 24][menu.indexOfSelectedItem]
+        value = Settings.frameRates[menu.indexOfSelectedItem]
       } else {
         value = menu.title.lowercased()
       }

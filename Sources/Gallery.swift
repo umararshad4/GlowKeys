@@ -21,10 +21,22 @@ final class ThemeCard: NSButton {
       let image = NSImage(contentsOf: url)
     {
       art.lockFocus()
-      let offset = theme.scene == .dragon ? 0.08 : 0.18
-      let source = NSMakeRect(
-        image.size.width * offset, 0, image.size.height * size.width / size.height,
-        image.size.height)
+      let cropWidth = image.size.height * size.width / size.height
+      var left = image.size.width * 0.18
+      if theme.scene.isAnimal {
+        // Center the 24 fps poster frame (frame 40) on the creature and its badge.
+        let flightX = 656 * (0.47 - 0.34 * CGFloat(cos((40.0 / 24.0) * theme.speed * 0.48)))
+        let center = flightX * image.size.width / 1004
+        switch theme.scene {
+        case .dragon: left = center - 132
+        case .phoenix: left = center - 121
+        case .whale: left = center - 139
+        case .jellyfish: left = center - 77
+        default: break
+        }
+      }
+      left = max(0, min(image.size.width - cropWidth, left))
+      let source = NSMakeRect(left, 0, cropWidth, image.size.height)
       image.draw(in: NSRect(origin: .zero, size: size), from: source, operation: .copy, fraction: 1)
       art.unlockFocus()
     }
@@ -61,16 +73,17 @@ final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDe
   let query = NSSearchField(), selection = NSTextField(labelWithString: ""),
     message = NSTextField(labelWithString: "")
   let pageInfo = NSTextField(labelWithString: "")
-  let choices = NSSegmentedControl(), tabs = NSSegmentedControl()
+  let category = NSPopUpButton(), tabs = NSSegmentedControl()
   let favorite = NSButton(), back = NSButton(), next = NSButton()
   let flight = Flight(), controls = Controls()
   var tiles = [Tile]()
   var timer: Timer?
+  var timerRate: Double = 12
   var page = 0
   var slot = 0
   var onClose: (() -> Void)?
   var valid = true
-  let categories = ["All", "Fantasy", "Sky", "Water", "Garden", "Space", "Digital"]
+  let categories: [String]
   var cards = [ThemeCard]()
   var inspectors = [String: NSControl]()
   let content = NSView()
@@ -79,6 +92,8 @@ final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDe
   init(file: URL = Studio.file, draft: Draft = Draft()) {
     self.draft = draft
     settingsURL = file
+    var seen = Set<String>()
+    categories = ["All"] + draft.themes.map(\.category).filter { seen.insert($0).inserted }
     let window = NSWindow(
       contentRect: NSMakeRect(0, 0, 960, 624), styleMask: [.titled, .closable, .miniaturizable],
       backing: .buffered, defer: false)
@@ -112,15 +127,18 @@ final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDe
     }
     preview.addSubview(flight)
     preview.addSubview(controls)
-    put(query, content, 22, 476, 417, 31)
-    query.placeholderString = "Search 24 themes or animations"
+    put(query, content, 22, 476, 252, 31)
+    query.placeholderString = "Search \(draft.themes.count) themes or animations"
     query.delegate = self
+    category.addItems(withTitles: categories)
+    category.setAccessibilityLabel("Category")
+    bind(category, #selector(filterChanged))
+    put(category, content, 282, 476, 156, 30)
     favorite.title = "♥  Favorites"
     favorite.setButtonType(.toggle)
     favorite.bezelStyle = .rounded
     bind(favorite, #selector(filterChanged))
-    put(favorite, content, 444, 477, 110, 30)
-    segments(choices, categories, content, 22, 437, 532, #selector(filterChanged))
+    put(favorite, content, 446, 477, 104, 30)
     put(library, content, 22, 84, 532, 345)
     for (b, title, x) in [(back, "Previous", 22), (next, "Next", 467)] {
       b.title = title
@@ -145,7 +163,13 @@ final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDe
     refresh()
     if !draft.message.isEmpty { message.stringValue = draft.message }
     flight.paused = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    timer = Timer.scheduledTimer(withTimeInterval: 1 / 12, repeats: true) { [weak self] timer in
+    scheduleTimer(rate: 12)
+  }
+  required init?(coder: NSCoder) { fatalError() }
+  func scheduleTimer(rate: Double) {
+    timer?.invalidate()
+    timerRate = rate
+    timer = Timer.scheduledTimer(withTimeInterval: 1 / rate, repeats: true) { [weak self] timer in
       guard let self else {
         timer.invalidate()
         return
@@ -155,7 +179,6 @@ final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDe
       self.tiles.forEach { $0.update(self.flight.time) }
     }
   }
-  required init?(coder: NSCoder) { fatalError() }
   func windowWillClose(_ notification: Notification) {
     timer?.invalidate()
     timer = nil
@@ -213,6 +236,8 @@ final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDe
       let settings = try Settings.decode(draft.data)
       tiles.forEach { $0.removeFromSuperview() }
       tiles = layoutStrip(preview, flight, controls, settings)
+      let rate = settings.fps >= 24 ? 24.0 : 12.0
+      if rate != timerRate { scheduleTimer(rate: rate) }
       selection.stringValue = draft.selection
       valid = true
       message.textColor = muted
@@ -228,14 +253,14 @@ final class GalleryWindow: NSWindowController, NSWindowDelegate, NSSearchFieldDe
       "Adjust buttons in Style. Preview buttons leave your Mac’s settings unchanged."
   }
   @objc func filterChanged() {
-    draft.category = categories[choices.selectedSegment]
+    draft.category = category.titleOfSelectedItem ?? "All"
     draft.query = query.stringValue.trimmingCharacters(in: .whitespaces)
     draft.favoritesOnly = favorite.state == .on
     page = 0
     renderCards()
   }
   @objc func clearFilters() {
-    choices.selectedSegment = 0
+    category.selectItem(at: 0)
     query.stringValue = ""
     favorite.state = .off
     filterChanged()

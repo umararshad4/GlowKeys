@@ -1,7 +1,52 @@
 import Foundation
 
+/// Blend two 0xRRGGBB colors. `amount` 0 keeps `a`, 1 returns `b`.
+func mixHex(_ a: Int, _ b: Int, _ amount: Double) -> Int {
+  let k = max(0, min(1, amount))
+  func part(_ shift: Int) -> Int {
+    let x = Double((a >> shift) & 255), y = Double((b >> shift) & 255)
+    return Int((x + (y - x) * k).rounded())
+  }
+  return part(16) << 16 | part(8) << 8 | part(0)
+}
 enum Scene: String, Codable, CaseIterable {
-  case dragon, aurora, waves, fireflies, meteors, rain, orbit, pulse
+  case dragon, phoenix, whale, jellyfish
+  case jungle, desert, earth, aurora, waves, fireflies, meteors, rain, orbit, planets, pulse
+  var isAnimal: Bool {
+    switch self {
+    case .dragon, .phoenix, .whale, .jellyfish: return true
+    default: return false
+    }
+  }
+  /// How close a tap must land to count as touching the creature.
+  var hitRadius: Double {
+    switch self {
+    case .dragon: return 43
+    case .phoenix: return 40
+    case .whale: return 44
+    case .jellyfish: return 28
+    default: return 0
+    }
+  }
+  /// Default body, wing and glow colors before a layout overrides them.
+  func tints(accent: Int) -> (body: Int, wing: Int, glow: Int) {
+    switch self {
+    case .phoenix: return (0xFFB43A, 0xFF5B2E, 0xFF3A1C)
+    case .whale: return (0x2E4BD8, 0x6F8DFF, 0x9FE6FF)
+    case .jellyfish:
+      return (accent, mixHex(accent, 0x7C5CFF, 0.45), mixHex(accent, 0xFFF3B0, 0.5))
+    default: return (0x37F5CD, 0x923FFE, 0xFF4615)
+    }
+  }
+  /// Label for the three color wells in the Style panel.
+  var tintNames: (String, String, String) {
+    switch self {
+    case .phoenix: return ("Body", "Wings", "Flames")
+    case .whale: return ("Body", "Fins", "Glow")
+    case .jellyfish: return ("Bell", "Tentacles", "Core")
+    default: return ("Dragon", "Wings", "Fire")
+    }
+  }
 }
 enum ButtonLook: String, Codable, CaseIterable { case neon, outline, solid }
 struct Theme: Codable {
@@ -17,6 +62,7 @@ struct Theme: Codable {
   }
 }
 struct Settings: Decodable {
+  static let frameRates = [10, 16, 24, 30, 60]
   struct Invalid: LocalizedError {
     let errorDescription: String?
     init(_ message: String) { errorDescription = message }
@@ -85,8 +131,8 @@ struct Settings: Decodable {
     aliens = try c.decodeIfPresent(Bool.self, forKey: .aliens) ?? true
     clock12 = try c.decodeIfPresent(Bool.self, forKey: .clock12) ?? false
     fps = try c.decodeIfPresent(Int.self, forKey: .fps) ?? 16
-    guard [10, 16, 24].contains(fps) else {
-      throw Invalid("Choose 10, 16 or 24 frames per second.")
+    guard Self.frameRates.contains(fps) else {
+      throw Invalid("Choose 10, 16, 24, 30 or 60 frames per second.")
     }
     scene = try c.decodeIfPresent(Scene.self, forKey: .scene) ?? .dragon
     style = try c.decodeIfPresent(ButtonLook.self, forKey: .style) ?? .neon

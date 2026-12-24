@@ -4,6 +4,22 @@ Changes follow [Semantic Versioning](https://semver.org/). New entries go under 
 
 ## Unreleased
 
+### Added
+
+- Three new animals: Phoenix, Cosmic Whale and Neon Jellyfish. Tap any animal to crown it and trigger its signature flourish—a wing flare, star spout or glow pulse—or tap the sky to guide it there.
+- Four new scenes: Jungle, Desert, Earth with a rotating globe, and Planets with ringed worlds.
+- Expand the gallery to 48 themes across ten categories, with a category menu, search, favorites and 24 fps website previews.
+- Add 30 fps (Fluid) and 60 fps (Ultra) frame-rate options. The editor preview runs at 24 fps for rates of 24 and above.
+
+### Changed
+
+- Animal scenes now show body, wing and flame/glow color wells in Style with creature-specific labels. The editor’s category filter is now a popup so all ten categories fit.
+
+### Compatibility and testing
+
+- For Apple silicon MacBook Pro models with a 1004-point Touch Bar and macOS 14 or later. The ZIP is ad hoc signed and unnotarized. GlowKeys uses private macOS interfaces that may change.
+- Automated checks cover all 48 presets, the editor’s filters, animal color wells, 30/60 fps options, simulated animal taps and rendered previews. Physical Touch Bar taps for the new animals, slider adjustments, pause and lock/wake transitions still need hands-on testing for this build.
+
 ## 0.3.0 — 2026-12-22
 
 ### Added

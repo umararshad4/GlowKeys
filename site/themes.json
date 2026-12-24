@@ -1,193 +1,50 @@
 [
-  {
-    "name": "Dragon Flight",
-    "category": "Fantasy",
-    "scene": "dragon",
-    "sky": "#351455",
-    "speed": 1.0
-  },
-  {
-    "name": "Ember Crown",
-    "category": "Fantasy",
-    "scene": "dragon",
-    "sky": "#8C2822",
-    "speed": 1.4,
-    "accent": "#FFAE57"
-  },
-  {
-    "name": "Ice Wyrm",
-    "category": "Fantasy",
-    "scene": "dragon",
-    "sky": "#144C7B",
-    "speed": 0.75,
-    "accent": "#75E7FF"
-  },
-  {
-    "name": "Polar Silk",
-    "category": "Sky",
-    "scene": "aurora",
-    "sky": "#085554",
-    "speed": 0.7,
-    "accent": "#6FFFC8"
-  },
-  {
-    "name": "Violet Veil",
-    "category": "Sky",
-    "scene": "aurora",
-    "sky": "#471E82",
-    "speed": 1.0,
-    "accent": "#F198FF"
-  },
-  {
-    "name": "Sunrise",
-    "category": "Sky",
-    "scene": "aurora",
-    "sky": "#912C48",
-    "speed": 1.2,
-    "accent": "#FFCD79"
-  },
-  {
-    "name": "Glass Tide",
-    "category": "Water",
-    "scene": "waves",
-    "sky": "#083263",
-    "speed": 0.8,
-    "accent": "#42DEFF"
-  },
-  {
-    "name": "Coral Bay",
-    "category": "Water",
-    "scene": "waves",
-    "sky": "#6A2342",
-    "speed": 1.15,
-    "accent": "#FF8B86"
-  },
-  {
-    "name": "Moon Pool",
-    "category": "Water",
-    "scene": "waves",
-    "sky": "#263960",
-    "speed": 0.5,
-    "accent": "#C4CBFF"
-  },
-  {
-    "name": "Lantern Grove",
-    "category": "Garden",
-    "scene": "fireflies",
-    "sky": "#233C25",
-    "speed": 0.9,
-    "accent": "#FFEB85"
-  },
-  {
-    "name": "Mint Meadow",
-    "category": "Garden",
-    "scene": "fireflies",
-    "sky": "#0B454B",
-    "speed": 0.6,
-    "accent": "#67FFC5"
-  },
-  {
-    "name": "Cherry Dusk",
-    "category": "Garden",
-    "scene": "fireflies",
-    "sky": "#582049",
-    "speed": 1.1,
-    "accent": "#FFAACC"
-  },
-  {
-    "name": "Perseids",
-    "category": "Space",
-    "scene": "meteors",
-    "sky": "#1D2759",
-    "speed": 1.6,
-    "accent": "#95CAFF"
-  },
-  {
-    "name": "Solar Storm",
-    "category": "Space",
-    "scene": "meteors",
-    "sky": "#711E21",
-    "speed": 2.0,
-    "accent": "#FF9A50"
-  },
-  {
-    "name": "Stardust",
-    "category": "Space",
-    "scene": "meteors",
-    "sky": "#391F6A",
-    "speed": 0.8,
-    "accent": "#FFACFF"
-  },
-  {
-    "name": "Terminal",
-    "category": "Digital",
-    "scene": "rain",
-    "sky": "#053D27",
-    "speed": 1.3,
-    "accent": "#64FF94"
-  },
-  {
-    "name": "Neon Alley",
-    "category": "Digital",
-    "scene": "rain",
-    "sky": "#452374",
-    "speed": 1.8,
-    "accent": "#FF64DE"
-  },
-  {
-    "name": "Blue Screen",
-    "category": "Digital",
-    "scene": "rain",
-    "sky": "#102E5E",
-    "speed": 1.0,
-    "accent": "#79CFFF"
-  },
-  {
-    "name": "Lunar Loop",
-    "category": "Space",
-    "scene": "orbit",
-    "sky": "#45318A",
-    "speed": 0.9,
-    "accent": "#F7CFFF"
-  },
-  {
-    "name": "Red Giant",
-    "category": "Space",
-    "scene": "orbit",
-    "sky": "#662636",
-    "speed": 1.3,
-    "accent": "#FFAD62"
-  },
-  {
-    "name": "Deep Field",
-    "category": "Space",
-    "scene": "orbit",
-    "sky": "#0A3458",
-    "speed": 0.55,
-    "accent": "#66E5FF"
-  },
-  {
-    "name": "Night Drive",
-    "category": "Digital",
-    "scene": "pulse",
-    "sky": "#36185D",
-    "speed": 1.2,
-    "accent": "#FF69CC"
-  },
-  {
-    "name": "Acid Bass",
-    "category": "Digital",
-    "scene": "pulse",
-    "sky": "#293720",
-    "speed": 1.7,
-    "accent": "#C6FF65"
-  },
-  {
-    "name": "Soft Signal",
-    "category": "Digital",
-    "scene": "pulse",
-    "sky": "#123B51",
-    "speed": 0.7,
-    "accent": "#66FFF3"
-  }
+  { "name": "Dragon Flight", "category": "Fantasy", "scene": "dragon", "sky": "#351455", "speed": 1.0 },
+  { "name": "Solar Phoenix", "category": "Animals", "scene": "phoenix", "sky": "#5A1A12", "speed": 1.0, "accent": "#FFC857" },
+  { "name": "Cosmic Whale", "category": "Animals", "scene": "whale", "sky": "#14225C", "speed": 0.85, "accent": "#8FD8FF" },
+  { "name": "Neon Bloom", "category": "Animals", "scene": "jellyfish", "sky": "#2A0B4E", "speed": 1.0, "accent": "#FF6BE6" },
+  { "name": "Blue Marble", "category": "Earth", "scene": "earth", "sky": "#071B3D", "speed": 0.75, "accent": "#62C8FF" },
+  { "name": "Emerald Canopy", "category": "Jungle", "scene": "jungle", "sky": "#0D3B2B", "speed": 0.8, "accent": "#8CFF8A" },
+  { "name": "Golden Dunes", "category": "Desert", "scene": "desert", "sky": "#5C2A1E", "speed": 0.9, "accent": "#FFC46B" },
+  { "name": "Saturn's Waltz", "category": "Space", "scene": "planets", "sky": "#1B2358", "speed": 0.7, "accent": "#FFD58A" },
+  { "name": "Ember Crown", "category": "Fantasy", "scene": "dragon", "sky": "#8C2822", "speed": 1.4, "accent": "#FFAE57" },
+  { "name": "Ice Wyrm", "category": "Fantasy", "scene": "dragon", "sky": "#144C7B", "speed": 0.75, "accent": "#75E7FF" },
+  { "name": "Blaze Wing", "category": "Animals", "scene": "phoenix", "sky": "#8C2B16", "speed": 1.35, "accent": "#FF7A3D" },
+  { "name": "Dawnfire", "category": "Animals", "scene": "phoenix", "sky": "#123A6B", "speed": 0.8, "accent": "#7BE0FF" },
+  { "name": "Violet Ember", "category": "Animals", "scene": "phoenix", "sky": "#2B124E", "speed": 1.15, "accent": "#D9A0FF" },
+  { "name": "Nebula Whale", "category": "Animals", "scene": "whale", "sky": "#3D1B6D", "speed": 1.05, "accent": "#FFA3F2" },
+  { "name": "Abyss Whale", "category": "Animals", "scene": "whale", "sky": "#062B3F", "speed": 0.65, "accent": "#5AF2D6" },
+  { "name": "Lumen Whale", "category": "Animals", "scene": "whale", "sky": "#0E3B4A", "speed": 0.95, "accent": "#FFD98A" },
+  { "name": "Moon Jelly", "category": "Animals", "scene": "jellyfish", "sky": "#0C2A55", "speed": 0.7, "accent": "#86E9FF" },
+  { "name": "Electric Lime", "category": "Animals", "scene": "jellyfish", "sky": "#0B3B33", "speed": 1.3, "accent": "#B6FF5C" },
+  { "name": "Sakura Drift", "category": "Animals", "scene": "jellyfish", "sky": "#3A1233", "speed": 0.85, "accent": "#FFA3D2" },
+  { "name": "Monsoon Night", "category": "Jungle", "scene": "jungle", "sky": "#102F4D", "speed": 1.2, "accent": "#5CF2E0" },
+  { "name": "Golden Temple", "category": "Jungle", "scene": "jungle", "sky": "#3A2E12", "speed": 0.7, "accent": "#FFD166" },
+  { "name": "Mirage", "category": "Desert", "scene": "desert", "sky": "#143A58", "speed": 1.1, "accent": "#FFB27D" },
+  { "name": "Crimson Sands", "category": "Desert", "scene": "desert", "sky": "#4A1230", "speed": 1.4, "accent": "#FF8E6E" },
+  { "name": "Aurora Orbit", "category": "Earth", "scene": "earth", "sky": "#0E2E45", "speed": 1.0, "accent": "#7CFFB2" },
+  { "name": "Terminator", "category": "Earth", "scene": "earth", "sky": "#2B1445", "speed": 0.9, "accent": "#FFB86B" },
+  { "name": "Ringworld", "category": "Space", "scene": "planets", "sky": "#341A63", "speed": 1.0, "accent": "#FF8FE0" },
+  { "name": "Ice Giants", "category": "Space", "scene": "planets", "sky": "#062B4F", "speed": 1.25, "accent": "#8FF0FF" },
+  { "name": "Polar Silk", "category": "Sky", "scene": "aurora", "sky": "#085554", "speed": 0.7, "accent": "#6FFFC8" },
+  { "name": "Violet Veil", "category": "Sky", "scene": "aurora", "sky": "#471E82", "speed": 1.0, "accent": "#F198FF" },
+  { "name": "Sunrise", "category": "Sky", "scene": "aurora", "sky": "#912C48", "speed": 1.2, "accent": "#FFCD79" },
+  { "name": "Glass Tide", "category": "Water", "scene": "waves", "sky": "#083263", "speed": 0.8, "accent": "#42DEFF" },
+  { "name": "Coral Bay", "category": "Water", "scene": "waves", "sky": "#6A2342", "speed": 1.15, "accent": "#FF8B86" },
+  { "name": "Moon Pool", "category": "Water", "scene": "waves", "sky": "#263960", "speed": 0.5, "accent": "#C4CBFF" },
+  { "name": "Lantern Grove", "category": "Garden", "scene": "fireflies", "sky": "#233C25", "speed": 0.9, "accent": "#FFEB85" },
+  { "name": "Mint Meadow", "category": "Garden", "scene": "fireflies", "sky": "#0B454B", "speed": 0.6, "accent": "#67FFC5" },
+  { "name": "Cherry Dusk", "category": "Garden", "scene": "fireflies", "sky": "#582049", "speed": 1.1, "accent": "#FFAACC" },
+  { "name": "Perseids", "category": "Space", "scene": "meteors", "sky": "#1D2759", "speed": 1.6, "accent": "#95CAFF" },
+  { "name": "Solar Storm", "category": "Space", "scene": "meteors", "sky": "#711E21", "speed": 2.0, "accent": "#FF9A50" },
+  { "name": "Stardust", "category": "Space", "scene": "meteors", "sky": "#391F6A", "speed": 0.8, "accent": "#FFACFF" },
+  { "name": "Lunar Loop", "category": "Space", "scene": "orbit", "sky": "#45318A", "speed": 0.9, "accent": "#F7CFFF" },
+  { "name": "Red Giant", "category": "Space", "scene": "orbit", "sky": "#662636", "speed": 1.3, "accent": "#FFAD62" },
+  { "name": "Deep Field", "category": "Space", "scene": "orbit", "sky": "#0A3458", "speed": 0.55, "accent": "#66E5FF" },
+  { "name": "Terminal", "category": "Digital", "scene": "rain", "sky": "#053D27", "speed": 1.3, "accent": "#64FF94" },
+  { "name": "Neon Alley", "category": "Digital", "scene": "rain", "sky": "#452374", "speed": 1.8, "accent": "#FF64DE" },
+  { "name": "Blue Screen", "category": "Digital", "scene": "rain", "sky": "#102E5E", "speed": 1.0, "accent": "#79CFFF" },
+  { "name": "Night Drive", "category": "Digital", "scene": "pulse", "sky": "#36185D", "speed": 1.2, "accent": "#FF69CC" },
+  { "name": "Acid Bass", "category": "Digital", "scene": "pulse", "sky": "#293720", "speed": 1.7, "accent": "#C6FF65" },
+  { "name": "Soft Signal", "category": "Digital", "scene": "pulse", "sky": "#123B51", "speed": 0.7, "accent": "#66FFF3" }
 ]

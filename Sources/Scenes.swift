@@ -17,14 +17,24 @@ extension Flight {
     aim = nil
     kingUntil = -1
     needsDisplay = true
-    setAccessibilityLabel(
-      scene == .dragon
-        ? "Flying dragon. Tap to breathe fire."
-        : "\(scene.rawValue) animation. Tap to send a ripple.")
+    setAccessibilityLabel(Self.describe(scene))
+  }
+  static func describe(_ scene: Scene) -> String {
+    switch scene {
+    case .dragon: return "Flying dragon. Tap to breathe fire."
+    case .phoenix: return "Flying phoenix. Tap it to fan the flames, or tap the sky to guide it."
+    case .whale: return "Cosmic whale. Tap it to spout stardust, or tap the sky to guide it."
+    case .jellyfish: return "Neon jellyfish. Tap it to pulse its glow, or tap the sky to guide it."
+    default: return "\(scene.rawValue.capitalized) animation. Tap to send a ripple."
+    }
   }
   func landscape(_ w: CGFloat, _ t: CGFloat) {
     let ctx = NSGraphicsContext.current!.cgContext
     switch scene {
+    case .jungle: jungle(w, t)
+    case .desert: desert(w, t)
+    case .earth: earth(w, t)
+    case .planets: planetsScene(w, t)
     case .aurora, .waves:
       let curtain = scene == .aurora
       let lines = density + 2
@@ -108,14 +118,17 @@ extension Flight {
           yRadius: 2
         ).fill()
       }
-    case .dragon: break
+    case .dragon, .phoenix, .whale, .jellyfish: break
     }
-    if let x = aim {
-      let u = min(1, (time - began) / 1.2)
-      ink(accent, 1 - u).setStroke()
-      let ripple = NSBezierPath(ovalIn: NSMakeRect(x - 95 * u, 15 - 14 * u, 190 * u, 28 * u))
-      ripple.lineWidth = 2
-      ripple.stroke()
-    }
+    targetRipple()
+  }
+  /// Expanding ring where a tap landed. Dragons breathe fire instead.
+  func targetRipple() {
+    guard scene != .dragon, let x = aim else { return }
+    let u = min(1, (time - began) / 1.2)
+    ink(accent, 1 - u).setStroke()
+    let ripple = NSBezierPath(ovalIn: NSMakeRect(x - 95 * u, 15 - 14 * u, 190 * u, 28 * u))
+    ripple.lineWidth = 2
+    ripple.stroke()
   }
 }

@@ -2,13 +2,13 @@
 
 <div align="center">
 
-[Explore all 24 themes](https://glowkeys-1hk.pages.dev/)　·　**[Download for Apple silicon](https://github.com/umararshad4/GlowKeys/releases/latest)**　·　[Customize](#make-it-yours)　·　[Build from source](#build-from-source)　·　[Changelog](CHANGELOG.md)
+[Explore all 48 themes](https://glowkeys-1hk.pages.dev/)　·　**[Download for Apple silicon](https://github.com/umararshad4/GlowKeys/releases/latest)**　·　[Customize](#make-it-yours)　·　[Build from source](#build-from-source)　·　[Changelog](CHANGELOG.md)
 
 </div>
 
 ![Animated preview of the dragon flying past planets, showing its KING badge and breathing fire beside the neon controls](docs/flight.gif)
 
-Tap the dragon to crown it **KING**. Tap a planet to send a stream of fire across the sky. Your brightness and audio controls stay on the right, even when you switch apps.
+Tap the dragon to crown it **KING**. Tap a planet to send a stream of fire across the sky. Choose from three more animals—a phoenix, a cosmic whale and a neon jellyfish—and new jungle, desert, Earth and planets scenes. Your brightness and audio controls stay on the right, even when you switch apps.
 
 > **Before you install**
 > GlowKeys targets Apple silicon MacBook Pro models with a physical 1004-point Touch Bar, on macOS 14 or later. It uses private macOS interfaces that can change between releases. The ZIP is ad hoc signed and unnotarized. If Gatekeeper blocks it, build from source below.
@@ -26,7 +26,8 @@ During inactivity, GlowKeys briefly changes the built-in keyboard’s backlight 
 | Gesture | What happens |
 | --- | --- |
 | Tap the dragon | A gold crown follows it for two seconds at normal speed. |
-| Tap or drag across the sky | The dragon turns and breathes fire toward your finger. |
+| Tap a phoenix, whale or jellyfish | A gold badge appears as it flares its wings, spouts stardust or pulses its glow for two seconds. |
+| Tap or drag across the sky | The dragon turns and breathes fire toward your finger. Other animals turn and glide to your finger, leaving a ripple. |
 | Tap the sun or speaker | A slider opens. Tap the chevron to close it. |
 | Tap the chevron from the main strip | Step brightness or volume up and down. |
 | Tap the pink speaker or the orb | Toggle mute or open Siri. |
@@ -38,12 +39,12 @@ During inactivity, GlowKeys briefly changes the built-in keyboard’s backlight 
 
 ### Pick a theme
 
-Open **🐉 → Customize…** to browse 24 presets, six at a time. Filter by Fantasy, Sky, Water, Garden, Space or Digital. Search by name or animation and use the heart to save favorites on this Mac. Pick a card to preview it, then click **Save and apply** to update the physical strip.
+Open **🐉 → Customize…** to browse 48 presets, six at a time. Filter by Fantasy, Animals, Earth, Jungle, Desert, Space, Sky, Water, Garden or Digital. Search by name or animation and use the heart to save favorites on this Mac. Pick a card to preview it, then click **Save and apply** to update the physical strip.
 
 ![The GlowKeys studio with live preview, category filters, favorites, motion and color controls](site/studio.png)
 
-- **Scene** — Choose dragon, aurora, waves, fireflies, meteors, rain, orbit or pulse. Adjust speed and density, toggle stars, or give the dragon a one-to-four-character badge. Tap a non-dragon scene for a ripple. Pulse is a generated pattern and uses no audio input. Choose 10 fps for fewer redraws, 16 fps for the original rate or 24 fps for smoother motion. Hide planets or flying saucers individually.
-- **Style** — Set the sky and accent colors, use multicolor buttons, switch between neon, solid and outline, and adjust corner rounding. In the dragon scene, set the body, wing and fire colors independently.
+- **Scene** — Choose dragon, phoenix, whale, jellyfish, jungle, desert, earth, aurora, waves, fireflies, meteors, rain, orbit, planets or pulse. Adjust speed and density, toggle stars, or give the dragon a one-to-four-character badge. Tap a landscape scene for a ripple; tap an animal to crown it and trigger its flourish, or tap the sky to guide it. Pulse is a generated pattern and uses no audio input. Choose 10 fps for fewer redraws, 16 fps for the original rate, 24 fps for smoother motion, 30 fps for fluid motion or 60 fps for ultra-smooth motion. Hide planets or flying saucers individually.
+- **Style** — Set the sky and accent colors, use multicolor buttons, switch between neon, solid and outline, and adjust corner rounding. In any animal scene, set the body, wing and flame colors independently; the labels change to match the creature (wings, fins or tentacles; fire, glow or core).
 - **Widgets** — Add a clock, XP or coffee counter, starlight, moon phases, heartbeat or wave. Select a slot to edit its tint, counter label, animation frames or timing. Use Left and Right to reorder slots. Separate frames with a vertical bar, for example `✧|✦|★`. Changing presets keeps your widgets.
 - **Advanced** — Open the JSON editor for custom frame sequences and colors. Choose **Load example** to try the configuration below. Invalid settings leave the last saved layout intact.
 
@@ -76,8 +77,8 @@ Open **🐉 → Customize…** to browse 24 presets, six at a time. Filter by Fa
 | `scene`, `style` | Use the lowercase names under Scene and Style above. |
 | `badge`, `stars` | Set the dragon label and toggle stars with true or false. |
 | `density`, `radius` | Choose an integer density from 1–5 and a corner radius from 0–14. |
-| `fps` | Animation refresh rate of 10, 16 or 24. |
-| `body`, `wing`, `flame` | Use six-digit hex colors to tint the dragon, wings and fire. |
+| `fps` | Animation refresh rate of 10, 16, 24, 30 or 60. |
+| `body`, `wing`, `flame` | Use six-digit hex colors to tint the animal, its wings/fins/tentacles and its fire/glow/core. |
 | `aliens`, `planets`, `clock12` | Toggle the dragon scenery and 12-hour clock display with true or false. |
 | `speed` | Set the animation rate from 0.25 to 3. The default is 1. |
 
