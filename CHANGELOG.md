@@ -4,6 +4,8 @@ Changes follow [Semantic Versioning](https://semver.org/). New entries go under 
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-24
+
 ### Added
 
 - Three new animals: Phoenix, Cosmic Whale and Neon Jellyfish. Tap any animal to crown it and trigger its signature flourish—a wing flare, star spout or glow pulse—or tap the sky to guide it there.
